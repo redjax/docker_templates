@@ -1,0 +1,34 @@
+---
+services:
+  game-server:
+    labels:
+      - docker-volume-backup.stop-during-backup=satisfactory-data
+
+  # sftpgo:
+  #   labels:
+  #     - docker-volume-backup.stop-during-backup=sftpgo
+
+  offen-backup:
+    image: offen/docker-volume-backup:${OFFEN_BACKUP_IMG_TAG:-v2}
+    restart: unless-stopped
+    environment:
+      TZ: "${TZ:-Etc/UTC}"
+      BACKUP_CRON_EXPRESSION: "${OFFEN_BACKUP_CRON:-0 3 * * *}"
+      BACKUP_SOURCES: "/config"
+      BACKUP_COMPRESSION: "zst"
+      BACKUP_FILENAME: "satisfactory-%Y-%m-%dT%H-%M-%S.{{ .Extension }}"
+      BACKUP_STOP_DURING_BACKUP_LABEL: "satisfactory-data"
+      EXEC_LABEL: "satisfactory-backup"
+      BACKUP_ARCHIVE: "/archive"
+      BACKUP_RETENTION_DAYS: "${OFFEN_BACKUP_RETENTION_DAYS:-30}"
+      BACKUP_PRUNING_PREFIX: "satisfactory-"
+      NOTIFICATION_URLS: "${OFFEN_BACKUP_NOTIFICATION_URLS:-}"
+      NOTIFICATION_LEVEL: "${OFFEN_BACKUP_NOTIFICATION_LEVEL:-error}"
+    volumes_from:
+      - "game-server:ro"
+    volumes:
+      - "${OFFEN_BACKUP_DIR:-./backups}:/archive"
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      game-server:
+        condition: service_started

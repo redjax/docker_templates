@@ -1,0 +1,57 @@
+---
+## Anubis docs:
+#  https://anubis.techaro.lol/
+
+volumes:
+  anubis_data: {}
+
+configs:
+  anubis_policy:
+    file: ./anubis/policy.yaml
+
+services:
+  forgejo:
+    ## Replace the base port mappings.
+    ports: !override
+      - "127.0.0.1:${FORGEJO_LOCAL_HTTP_PORT:-3000}:3000"
+      - "${FORGEJO_SSH_PORT:-222}:22"
+
+  ## Prepare Anubis's dedicated named volume.
+  anubis-init:
+    image: alpine:${ANUBIS_INIT_IMG_TAG:-3.24}
+    user: "0:0"
+    restart: "no"
+    network_mode: none
+    volumes:
+      - ${ANUBIS_DATA_DIR:-anubis_data}:/data
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        chown 1000:1000 /data
+        chmod 700 /data
+
+  anubis:
+    image: ghcr.io/techarohq/anubis:${ANUBIS_IMG_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      BIND: ":8923"
+      TARGET: "http://forgejo:3000"
+      POLICY_FNAME: "/etc/anubis/policy.yaml"
+      COOKIE_SECURE: "true"
+      SLOG_LEVEL: "${ANUBIS_LOG_LEVEL:-INFO}"
+      ED25519_PRIVATE_KEY_HEX: "${ANUBIS_SIGNING_KEY:?Set ANUBIS_SIGNING_KEY in .env}"
+    configs:
+      - source: anubis_policy
+        target: /etc/anubis/policy.yaml
+    volumes:
+      - ${ANUBIS_DATA_DIR:-anubis_data}:/data
+    ports:
+      - "${ANUBIS_LOCAL_PORT:-127.0.0.1:8923}:8923"
+    networks:
+      - forgejo_net
+    depends_on:
+      forgejo:
+        condition: service_started
+      anubis-init:
+        condition: service_completed_successfully

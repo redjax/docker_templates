@@ -1,32 +1,59 @@
 ﻿---
+name: satisfactory
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+volumes:
+  game-data: {}
+
 services:
-  satisfactory-server:
-    container_name: "satisfactory-server"
+  game-server:
+    image: "robtme/satisfactory-server:${SATISFACTORY_IMG_TAG:-latest}"
     restart: unless-stopped
     hostname: "satisfactory-server"
-    image: "wolveix/satisfactory-server:latest"
+    init: true
+    mem_limit: ${RAM_LIMIT:-12G}
+    mem_reservation: ${RAM_RESERVATION:-4G}
+    cpu_count: ${CPU_COUNT:-4}
+    logging: *logging
+    stop_grace_period: 2m
     ports:
-      - ${SERVER_PORT:-7777}:7777/udp
-      - ${BEACON_PORT:-15000}:15000/udp
-      - ${QUERY_PORT:-15777}:15777/udp
+      - "${SERVER_GAME_PORT:-7777}:7777/tcp"
+      - "${SERVER_GAME_PORT:-7777}:7777/udp"
+      - "${SERVER_MESSAGING_PORT:-8888}:8888/tcp"
     volumes:
-      - ${CONFIG_DIR:-./satisfactory/config}:/config
+      - ${CONFIG_DIR:-game-data}:/config
     environment:
-      MAXPLAYERS: ${MAX_PLAYERS:-4}
+      TZ: ${TZ:-Etc/UTC}
       PGID: ${PGID:-1000}
       PUID: ${PUID:-1000}
-      ROOTLESS: ${RUN_ROOTLESS:-false}
+
+      MAXPLAYERS: ${MAX_PLAYERS:-4}
+
+      SERVERNAME: ${SERVER_NAME:-Satisfactory Server}
+      SERVERSTREAMING: ${SERVER_STREAMING:-true}
+      SERVERPASSWORD: ${SERVER_PASSWORD:-}
+      SERVERADMINPASSWORD: ${SERVER_ADMIN_PASSWORD:-}
       STEAMBETA: ${STEAM_BETA:-false}
-      AUTOPAUSE: ${AUTOPAUSE_WHEN_IDLE:-true}
-      AUTOSAVEINTERNAL: ${AUTOPAUSE_INTERVAL:-300}
+
+      BACKUPLIMIT: ${BACKUP_LIMIT:-10}
       AUTOSAVENUM: ${AUTOSAVE_COPIES:-5}
-      AUTOSAVEONDISCONNECT: ${AUTOSAVE_ON_DISCONNECT:-true}
-      CRASHREPORT: ${CRASH_REPORTING:-true}
       DEBUG: ${DEBUG:-false}
       DISABLESEASONALEVENTS: ${DISABLE_SEASONAL_EVENTS:-false}
       MAXOBJECTS: ${MAX_OBJECTS:-2162688}
       MAXTICKRATE: ${MAX_TICK_RATE:-30}
-      NETWORKQUALITY: ${NETWORK_QUALITY:-3}
       SKIPUPDATE: ${SKIP_UPDATE:-false}
       TIMEOUT: ${TIMEOUT:-30}
-    mem_limit: ${RAM_LIMIT:-8G}
+
+      VMOVERRIDE: ${CHECK_VM_CPU:-false}
+
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7777'"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 5m
