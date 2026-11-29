@@ -10,6 +10,10 @@ configs:
     content: |
       # Evaluate protocol exceptions before the browser challenge.
       bots:
+        - name: canary
+          path_regex: ^/__policy-canary$
+          action: DENY
+
         ## Git smart HTTP: discovery, fetch/clone, and push.
         #  Supports repository URLs with or without a .git suffix.
         - name: forgejo-git-http
@@ -44,6 +48,11 @@ configs:
         ## Source archives downloaded from repository/tag pages.
         - name: forgejo-source-archives
           path_regex: '^/[^/]+/[^/]+/archive/'
+          action: ALLOW
+
+        ## Install scripts served raw, on any branch or tag
+        - name: install-scripts
+          path_regex: '^/[^/]+/[^/]+/raw/(branch|tag)/.+/scripts/install/[^/]+\.sh$$'
           action: ALLOW
 
         ## Challenge everything else, regardless of User-Agent.
