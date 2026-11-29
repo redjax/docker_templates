@@ -173,7 +173,9 @@ docker compose -f compose.yml -f overlay.anubis.yml up -d
 
 First, edit your `.env` file. At minimum, you need to set a v alue for `ANUBIS_SIGNING_KEY`, which you can generate with `openssl rand -hex32` or the [`./scripts/generate-secrets.sh` script](./scripts/generate-secrets.sh).
 
-Next, update your [Caddy config](#caddy-server)'s `.env` file; set `FORGEJO_UPSTREAM=127.0.0.1:8923` (Anubis's port). When a request is made to your Forgejo instance, it hits Caddy, then Anubis, where a challenge must be passed to get to your site.
+Next, copy the [example Anubis policy file](./anubis/example.policy.yaml) to `anubis/policy.yaml`. This file allows setting policy overrides to enable/disable Anubis on specific endpoints. The example includes rules that allow pipelines and scripts to interact with the Forgejo API.
+
+Then, update your [Caddy config](#caddy-server)'s `.env` file; set `FORGEJO_UPSTREAM=127.0.0.1:8923` (Anubis's port). When a request is made to your Forgejo instance, it hits Caddy, then Anubis, where a challenge must be passed to get to your site.
 
 Path filters in the `overlay.anubis.yml` control which requests are challenged. This allows for Git HTTPS and SSH traffic to continue working.
 
