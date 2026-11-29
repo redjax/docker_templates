@@ -1,11 +1,14 @@
 data/
 logs/
 config/traefik/*
+anubis/*
 
 *.env
 
 .authentik_db_pass
 .authentik_secret
+
+!anubis/
 
 !*example*.*
 !*.*example*.*
