@@ -1,4 +1,3 @@
 ﻿# Dockerized Satisfactory server
 
-- [Github link](https://github.com/wolveix/satisfactory-server)
-
+- [Github link](https://github.com/robtme/satisfactory-server)
