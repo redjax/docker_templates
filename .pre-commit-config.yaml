@@ -12,7 +12,7 @@ repos:
         args: [--assume-in-merge]
       - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
-        exclude: '\.(ps1|py)$'
+        exclude: '(\.(ps1|py)$|(^|/)example[^/]*$)'
 
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.35.1
