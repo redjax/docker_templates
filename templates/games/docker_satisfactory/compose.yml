@@ -1,6 +1,15 @@
 ﻿---
 name: satisfactory
 
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+volumes:
+  game-data: {}
+
 services:
   game-server:
     image: "robtme/satisfactory-server:${SATISFACTORY_IMG_TAG:-latest}"
@@ -9,12 +18,13 @@ services:
     mem_limit: ${RAM_LIMIT:-12G}
     mem_reservation: ${RAM_RESERVATION:-4G}
     cpu_count: ${CPU_COUNT:-4}
+    logging: *logging
     ports:
       - "${SERVER_GAME_PORT:-7777}:7777/tcp"
       - "${SERVER_GAME_PORT:-7777}:7777/udp"
       - "${SERVER_MESSAGING_PORT:-8888}:8888/tcp"
     volumes:
-      - ${CONFIG_DIR:-./satisfactory/config}:/config
+      - ${CONFIG_DIR:-game-data}:/config
     environment:
       TZ: ${TZ:-Etc/UTC}
       PGID: ${PGID:-1000}
