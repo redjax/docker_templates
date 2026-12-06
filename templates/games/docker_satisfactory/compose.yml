@@ -1,8 +1,9 @@
 ﻿---
+name: satisfactory
+
 services:
-  satisfactory-server:
+  game-server:
     image: "robtme/satisfactory-server:${SATISFACTORY_IMG_TAG:-latest}"
-    container_name: "satisfactory-server"
     restart: unless-stopped
     hostname: "satisfactory-server"
     mem_limit: ${RAM_LIMIT:-12G}
