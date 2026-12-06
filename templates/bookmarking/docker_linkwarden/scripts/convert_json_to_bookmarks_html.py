@@ -4,12 +4,13 @@ Description:
   Script copied from: https://gist.github.com/osorionicolas/bac8fb3f0e3cdf38107a803ba7606035
 
 """
+from __future__ import annotations
 
+import argparse
+from datetime import datetime
 import json
 import logging
-from datetime import datetime
 from pathlib import Path
-import argparse
 
 logging.basicConfig(level=logging.DEBUG, format='%(asctime)s %(message)s')
 

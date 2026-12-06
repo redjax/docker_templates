@@ -6,40 +6,43 @@ FROM ${BASE_IMG} AS base
 ARG RUNNER_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt update -y && \
-    apt upgrade -y && \
-    useradd -m docker
+# hadolint ignore=DL3008
+RUN apt-get update -y && \
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends \
+      curl \
+      jq \
+      build-essential \
+      libssl-dev \
+      libffi-dev \
+      python3 \
+      python3-venv \
+      python3-dev \
+      python3-pip \
+      libicu-dev \
+      liblttng-ust1 \
+      libkrb5-3 \
+      zlib1g && \
+    useradd -m -u 1001 docker && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN apt install -y --no-install-recommends \
-    curl \
-    jq \
-    build-essential \
-    libssl-dev \
-    libffi-dev \
-    python3 \
-    python3-venv \
-    python3-dev \
-    python3-pip \
-    libicu-dev \
-    liblttng-ust1 \
-    libkrb5-3 \
-    zlib1g
+WORKDIR /home/docker/actions-runner
 
-RUN cd /home/docker && \
-    mkdir actions-runner && \
-    cd actions-runner && \
-    curl -O -L https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz && \
-    tar xzvf ./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz
+RUN curl -fsSL -o runner.tar.gz \
+      "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" && \
+    tar xzf runner.tar.gz && \
+    rm runner.tar.gz
 
-RUN chown -R docker ~docker && \
-    /home/docker/actions-runner/bin/installdependencies.sh
+RUN chown -R docker:docker /home/docker && \
+    ./bin/installdependencies.sh && \
+    rm -rf /var/lib/apt/lists/*
 
-COPY ./scripts/start.sh start.sh
+## Keep the original working directory (/) for the entrypoint script
+WORKDIR /
 
-## Make script executable
-RUN chmod +x start.sh
+COPY --chmod=755 ./scripts/start.sh /start.sh
 
-## The config & run script cannot be run as root. Use non-root user
-USER docker
+## The config & run script cannot be run as root. Use non-root user (numeric UID)
+USER 1001
 
-ENTRYPOINT ["./start.sh"]
+ENTRYPOINT ["/start.sh"]

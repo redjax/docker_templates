@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 import subprocess
 
-from rpc_mgr.core import setup
 from rpc_mgr.client import PalworldRPCController
+from rpc_mgr.core import setup
 
 from loguru import logger as log
 

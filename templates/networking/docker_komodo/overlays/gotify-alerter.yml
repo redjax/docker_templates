@@ -11,4 +11,3 @@ services:
       GOTIFY_CRITICAL_PRIORITY: "${GOTIFY_ALERTER_CRITICAL_PRIORITY:-8}"
     expose:
       - "7000"
-

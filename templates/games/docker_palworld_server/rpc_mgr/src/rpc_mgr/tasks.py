@@ -1,14 +1,14 @@
+from __future__ import annotations
+
+import time
 import typing as t
 
-from loguru import logger as log
-
-from rpc_mgr.core import setup
 from rpc_mgr.client import PalworldRPCController
+from rpc_mgr.core import setup
 
-import schedule
-import time
 from halo import Halo
-
+from loguru import logger as log
+import schedule
 
 def return_palworld_rpc_controller(container_name: str, debug: bool = False) -> PalworldRPCController:
     """Initialize & return a PalworldRPCController class.

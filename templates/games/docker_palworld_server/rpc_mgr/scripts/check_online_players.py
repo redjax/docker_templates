@@ -1,5 +1,7 @@
-from rpc_mgr.core import setup
+from __future__ import annotations
+
 from rpc_mgr.client import PalworldRPCController
+from rpc_mgr.core import setup
 
 from loguru import logger as log
 

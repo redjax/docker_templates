@@ -53,4 +53,3 @@ services:
 
           sleep 60
         done
-

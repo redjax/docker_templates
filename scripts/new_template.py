@@ -17,11 +17,8 @@ def new_docker_template_page(template_path: str) -> None:
         "Answer the prompts to create a new page in docs/programming/docker/my_containers"
     )
 
-
     if not Path(template_path).exists():
-        log.warning(
-            f"Could not find cookiecutter template at path '{template_path}'."
-        )
+        log.warning(f"Could not find cookiecutter template at path '{template_path}'.")
 
     while True:
         docs_section_choice = input(
@@ -47,13 +44,15 @@ def new_docker_template_page(template_path: str) -> None:
                 log.error(msg)
 
                 raise exc
-            
+
             log.warning(f"Adding .category beacon file to '{CONTAINER_SECTION}'")
             try:
-                with open(f"{CONTAINER_SECTION}/.category", "w") as f:
+                with open(f"{CONTAINER_SECTION}/.category", "w"):  # as f:
                     pass
             except Exception as exc:
-                log.error(f"Failed to create .category beacon file at path '{CONTAINER_SECTION}/.category'. Details: {exc}")
+                log.error(
+                    f"Failed to create .category beacon file at path '{CONTAINER_SECTION}/.category'. Details: {exc}"
+                )
                 raise
 
         break
@@ -72,7 +71,8 @@ def new_docker_template_page(template_path: str) -> None:
         msg = f"({type(exc)}) Error rendering template. Details: {exc}"
         log.error(msg)
 
+
 if __name__ == "__main__":
     logging.basicConfig(level="INFO", format="%(msg)s", datefmt="%Y-%m-%d %H:%M:%S")
-    
+
     new_docker_template_page(template_path=TEMPLATES_ROOT)

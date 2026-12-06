@@ -1,11 +1,12 @@
-from pathlib import Path
-import typing as t
-import os
-import shutil
-from datetime import datetime
-import argparse
+from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass, field
+from datetime import datetime
+import os
+from pathlib import Path
+import shutil
+import typing as t
 
 BACKUP_DIR: Path = Path("./backup")
 PAPERLESS_EXPORT_BACKUP_DIR: Path = BACKUP_DIR / "paperless" / "exports"

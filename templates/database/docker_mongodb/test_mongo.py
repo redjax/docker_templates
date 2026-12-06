@@ -1,4 +1,6 @@
-"""This guide helped me a lot: https://medium.com/codervlogger/python-mongodb-tutorial-using-docker-52f330852b4c"""
+"""A guide that helped me a lot: https://medium.com/codervlogger/python-mongodb-tutorial-using-docker-52f330852b4c."""
+
+from __future__ import annotations
 
 from pymongo import MongoClient
 
@@ -15,11 +17,9 @@ client = MongoClient(connection_string)
 
 
 def get_db_list(mongo_client):
-    """
-    Takes a MongoClient connection object,
+    """Takes a MongoClient connection object,
     returns a list of databases found in Mongo instance.
     """
-
     # Get list of databases from mongo_client
     databases = mongo_client.list_database_names()
 
@@ -27,8 +27,7 @@ def get_db_list(mongo_client):
 
 
 def check_db_exists(mongo_client, db):
-    """
-    Takes a MongoClient connection object,
+    """Takes a MongoClient connection object,
     queries server for database 'db'.
     """
     _dblist = get_db_list(mongo_client)
@@ -44,8 +43,7 @@ test_db_exists = check_db_exists(client, "test")
 
 
 def create_db(mongo_client, db_name, collection_name, data):
-    """
-    Takes a MongoClient connection object, open database 'db_name',
+    """Takes a MongoClient connection object, open database 'db_name',
     open collection 'collection_name', insert data 'data'.
     """
     db = mongo_client[db_name]
@@ -57,8 +55,7 @@ def create_db(mongo_client, db_name, collection_name, data):
 
 
 def search_db(mongo_client, db_name, collection_name):
-    """
-    Takes a MongoClient connection object, prints data
+    """Takes a MongoClient connection object, prints data
     in collection_name.
     """
     db = mongo_client[db_name]
@@ -69,8 +66,7 @@ def search_db(mongo_client, db_name, collection_name):
 
 
 def create_example_customers_db(mongo_client):
-    """
-    Create example database 'customersDB', insert customers_list data
+    """Create example database 'customersDB', insert customers_list data
     into collection 'customers.' create_db() function prints IDs for created objects.
     """
     customers_list = [
@@ -96,7 +92,6 @@ def create_example_customers_db(mongo_client):
 
 def print_example_customers_db(mongo_client):
     """Print data in example customerDB."""
-
     search_db(client, "customersDB", "customers")
 
 
@@ -119,7 +114,6 @@ print_example_customers_db(client)
 
 
 def delete_from_db(mongo_client, db_name, collection_name, delete_query):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -136,7 +130,6 @@ print_example_customers_db(client)
 
 
 def print_index(mongo_client, db_name, collection_name):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -146,7 +139,6 @@ def print_index(mongo_client, db_name, collection_name):
 
 
 def create_initial_index(mongo_client, db_name, collection_name):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -158,7 +150,6 @@ def create_initial_index(mongo_client, db_name, collection_name):
 
 
 def create_new_index(mongo_client, db_name, collection_name, index_on):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -178,7 +169,6 @@ print(name_index)
 
 
 def drop_index(mongo_client, db_name, collection_name, index_val):
-
     index_val = f"{index_val}_1"
 
     db = mongo_client[db_name]

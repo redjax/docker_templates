@@ -1,11 +1,13 @@
-import logging
-import typing as t
-import datetime as dt
-from pathlib import Path
-import os
-import shutil
+from __future__ import annotations
+
 import argparse
+import datetime as dt
+import logging
+import os
+from pathlib import Path
+import shutil
 import time
+import typing as t
 
 log = logging.getLogger(__name__)
 
@@ -13,11 +15,11 @@ log = logging.getLogger(__name__)
 LOG_LEVEL: str = os.environ.get("LOG_LEVEL", "DEBUG")
 
 ## Kiwix root path
-DEFAULT_KIWIX_ZIM_DIR: str = os.environ.get("KIWIX_DATA_DIR","./data/kiwix")
+DEFAULT_KIWIX_ZIM_DIR: str = os.environ.get("KIWIX_DATA_DIR", "./data/kiwix")
 
 ## Transmission root path
-DEFAULT_TRANSMISSION_DIR: str = (
-    os.environ.get("TRANSMISSION_TORRENT_DIR", "./data/transmission/torrent")
+DEFAULT_TRANSMISSION_DIR: str = os.environ.get(
+    "TRANSMISSION_TORRENT_DIR", "./data/transmission/torrent"
 )
 
 ## File/directory patterns to ignore
@@ -30,18 +32,42 @@ class EmptyZimDirectoryException(Exception):
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Script to move completed zim files.")
-    
-    parser.add_argument("-z", "--zim-dir", type=str, default=DEFAULT_KIWIX_ZIM_DIR, help="Kiwix zim directory")
-    parser.add_argument("-t", "--torrent-dir", type=str, default=DEFAULT_TRANSMISSION_DIR, help="Transmission torrent directory")
-    parser.add_argument("-p", "--prompt", action="store_true", help="Prompt before moving each file")
-    parser.add_argument("--print-env", action="store_true", help="Print script environment")
-    parser.add_argument("-d", "--debug", action="store_true", help="Enable debug logging")
-    parser.add_argument("-l", "--loop", action="store_true", help="Run script on a loop")
-    parser.add_argument("-s", "--loop-sleep", type=int, default=60, help="Loop sleep time in seconds")
-    parser.add_argument("-i", "--ignore", action="append", default=[], help="Path patterns to ignore")
-    
+
+    parser.add_argument(
+        "-z",
+        "--zim-dir",
+        type=str,
+        default=DEFAULT_KIWIX_ZIM_DIR,
+        help="Kiwix zim directory",
+    )
+    parser.add_argument(
+        "-t",
+        "--torrent-dir",
+        type=str,
+        default=DEFAULT_TRANSMISSION_DIR,
+        help="Transmission torrent directory",
+    )
+    parser.add_argument(
+        "-p", "--prompt", action="store_true", help="Prompt before moving each file"
+    )
+    parser.add_argument(
+        "--print-env", action="store_true", help="Print script environment"
+    )
+    parser.add_argument(
+        "-d", "--debug", action="store_true", help="Enable debug logging"
+    )
+    parser.add_argument(
+        "-l", "--loop", action="store_true", help="Run script on a loop"
+    )
+    parser.add_argument(
+        "-s", "--loop-sleep", type=int, default=60, help="Loop sleep time in seconds"
+    )
+    parser.add_argument(
+        "-i", "--ignore", action="append", default=[], help="Path patterns to ignore"
+    )
+
     args = parser.parse_args()
-    
+
     return args
 
 
@@ -69,9 +95,9 @@ def setup_logging(
             Use this for any 3rd party modules, or dynamically load a list of loggers to silence from the environment.
     """
     log_level: str = log_level.upper()
-    
+
     _fmt = debug_log_fmt if log_level == "DEBUG" else log_fmt
-    
+
     logging.basicConfig(level=log_level, format=_fmt, datefmt=datefmt)
 
     if silence_loggers:
@@ -107,7 +133,12 @@ def path_exists(p: t.Union[str, Path], create_path: bool = False) -> bool:
         return p
 
 
-def print_script_env(prompt: bool, transmission_dir: str = None, kiwix_zim_dir: str = None, ignore_patterns: list[str] = []) -> None:
+def print_script_env(
+    prompt: bool,
+    transmission_dir: str = None,
+    kiwix_zim_dir: str = None,
+    ignore_patterns: list[str] = [],
+) -> None:
     incomplete_dir = f"{transmission_dir}/incomplete"
     complete_dir = f"{transmission_dir}/complete"
 
@@ -160,7 +191,7 @@ def move_completed(
         if any(f.match(pattern) for pattern in ignore_patterns):
             log.debug(f"Skipping ignored item: {f.name}")
             continue
-        
+
         move_file: bool = True
         target_path: Path = target_dir / f.name
 
@@ -183,7 +214,9 @@ def move_completed(
                 shutil.move(src=f, dst=target_path)
                 successes.append(f)
             except PermissionError:
-                log.error(f"Permission denied moving file '{f}' to path '{target_path}'.")
+                log.error(
+                    f"Permission denied moving file '{f}' to path '{target_path}'."
+                )
                 errors.append(f)
             except Exception as exc:
                 msg = f"({type(exc)}) Error moving file '{f}'. Details: {exc}"
@@ -205,20 +238,25 @@ def main(
     ignore_patterns: list[str] = [],
     create_paths_if_not_exist: bool = False,
     prompt_before_move: bool = False,
-    print_script_environment: bool = False
+    print_script_environment: bool = False,
 ):
     ## Transmission incomplete downloads path
     incomplete_torrents_path: str = f"{transmission_dir}/incomplete"
     ## Transmission completed downloads path
     completed_torrents_path: str = f"{transmission_dir}/complete"
-    
+
     if print_script_environment:
-        print_script_env(prompt=prompt_before_move, transmission_dir=transmission_dir, kiwix_zim_dir=kiwix_zim_path, ignore_patterns=ignore_patterns)
+        print_script_env(
+            prompt=prompt_before_move,
+            transmission_dir=transmission_dir,
+            kiwix_zim_dir=kiwix_zim_path,
+            ignore_patterns=ignore_patterns,
+        )
 
     completed_torrents_path: Path = str_to_path(completed_torrents_path)
     incomplete_torrents_path: Path = str_to_path(incomplete_torrents_path)
     kiwix_zim_path: Path = str_to_path(kiwix_zim_path)
-    
+
     for p in [
         completed_torrents_path,
         incomplete_torrents_path,
@@ -240,17 +278,22 @@ def main(
         raise exc
 
     if not completed_torrents:
-        raise EmptyZimDirectoryException(f"No files were found in path: {kiwix_zim_path}.")
+        raise EmptyZimDirectoryException(
+            f"No files were found in path: {kiwix_zim_path}."
+        )
     log.info(f"Found [{len(completed_torrents)}] completed torrent(s).")
     log.debug(f"Complete torrents: {completed_torrents}")
 
     try:
         mv_successes, mv_errors, mv_skipped = move_completed(
-            completed_files=completed_torrents, target_dir=kiwix_zim_path, prompt_confirm=prompt_before_move, ignore_patterns=ignore_patterns
+            completed_files=completed_torrents,
+            target_dir=kiwix_zim_path,
+            prompt_confirm=prompt_before_move,
+            ignore_patterns=ignore_patterns,
         )
     except EmptyZimDirectoryException as no_files_err:
         log.warning(f"No files were found in path: {kiwix_zim_path}")
-        raise
+        raise no_files_err
     except Exception as exc:
         msg = f"({type(exc)}) Error moving some/all completed torrents to Kiwix ZIM directory: {kiwix_zim_path}. Details: {exc}"
         log.error(msg)
@@ -266,12 +309,12 @@ def main(
 
 if __name__ == "__main__":
     args = parse_args()
-    
+
     if args.debug:
         log_level = "DEBUG"
     else:
         log_level = os.environ.get("LOG_LEVEL", "INFO")
-        
+
     if not args.print_env:
         if os.environ.get("PRINT_ENV"):
             print_env = True
@@ -279,27 +322,31 @@ if __name__ == "__main__":
             print_env = False
     else:
         print_env = True
-        
+
     setup_logging(log_level=log_level)
-    
+
     log.debug(f"CLI args: {args}")
-    
+
     _kiwix_zim_dir = args.zim_dir
     if not _kiwix_zim_dir:
         _kiwix_zim_dir = DEFAULT_KIWIX_ZIM_DIR
-        
+
     _transmission_dir = args.torrent_dir
     if not _transmission_dir:
         _transmission_dir = DEFAULT_TRANSMISSION_DIR
-        
+
     _ignore_patterns = args.ignore
     if not _ignore_patterns:
         _ignore_patterns = DEFAULT_IGNORE_PATTERNS
-        
+
     log.debug(f"Ignore patterns: {_ignore_patterns}")
 
     if args.loop:
-        log.info("Starting zim move script on a loop, sleep for [{} seconds]".format(args.loop_sleep))
+        log.info(
+            "Starting zim move script on a loop, sleep for [{} seconds]".format(
+                args.loop_sleep
+            )
+        )
         while True:
             try:
                 main(
@@ -308,7 +355,7 @@ if __name__ == "__main__":
                     create_paths_if_not_exist=False,
                     prompt_before_move=args.prompt,
                     print_script_environment=print_env,
-                    ignore_patterns=_ignore_patterns
+                    ignore_patterns=_ignore_patterns,
                 )
             except EmptyZimDirectoryException as no_files_err:
                 log.warning(no_files_err)
@@ -316,11 +363,13 @@ if __name__ == "__main__":
             except Exception as exc:
                 log.error(f"Error: {exc}")
                 exit(1)
-                
+
             next_run = dt.datetime.now() + dt.timedelta(seconds=args.loop_sleep)
-                
-            log.info(f"Sleeping for [{args.loop_sleep}] second(s) [next run: {next_run}]")
-            
+
+            log.info(
+                f"Sleeping for [{args.loop_sleep}] second(s) [next run: {next_run}]"
+            )
+
             time.sleep(args.loop_sleep)
 
     else:
@@ -331,9 +380,9 @@ if __name__ == "__main__":
                 create_paths_if_not_exist=False,
                 prompt_before_move=args.prompt,
                 print_script_environment=args.print_env,
-                ignore_patterns=_ignore_patterns
+                ignore_patterns=_ignore_patterns,
             )
-        except EmptyZimDirectoryException as no_files_err:
+        except EmptyZimDirectoryException:
             exit(0)
         except Exception as exc:
             log.error(f"Error: {exc}")
