@@ -51,6 +51,17 @@
                 "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?[ \\t]*\\r?\\n[ \\t]*[A-Z_]+_VERSION:[ \\t]*\"(?<currentValue>[^\"]+)\""
             ],
             "extractVersionTemplate": "^v?(?<version>.+)$"
+        },
+        {
+            "customType": "regex",
+            "description": "Update annotated version variables in shell scripts",
+            "managerFilePatterns": [
+                "/\\.sh$/"
+            ],
+            "matchStrings": [
+                "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?[ \\t]*\\r?\\n[ \\t]*[A-Z_]+_VERSION=\"\\$\\{[A-Z_]+:-(?<currentValue>[^}]+)\\}\""
+            ],
+            "extractVersionTemplate": "^v?(?<version>.+)$"
         }
     ]
 }
