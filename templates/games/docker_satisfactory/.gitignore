@@ -1,6 +1,6 @@
 config/*
 config/sftpgo/*
-satisfactory/
+config/satisfactory/*
 
 !config/
 !config/sftpgo
