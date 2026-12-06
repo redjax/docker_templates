@@ -98,6 +98,9 @@ env:
   # renovate: datasource=pypi depName=ruff
   RUFF_VERSION: "0.17.1"
 
+  # renovate: datasource=github-releases depName=koalaman/shellcheck
+  SHELLCHECK_VERSION: "0.11.0"
+
 defaults:
   run:
     shell: bash
@@ -331,12 +334,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Ensure ShellCheck is available
+      - name: Install ShellCheck
         run: |
-          if ! command -v shellcheck >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq shellcheck
-          fi
+          mkdir -p "${RUNNER_TEMP}/lint-bin"
+
+          curl --fail --silent --show-error --location \
+            "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" \
+            --output "${RUNNER_TEMP}/shellcheck.tar.xz"
+
+          tar -xJf "${RUNNER_TEMP}/shellcheck.tar.xz" -C "${RUNNER_TEMP}"
+          install -m 0755 \
+            "${RUNNER_TEMP}/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" \
+            "${RUNNER_TEMP}/lint-bin/shellcheck"
+
+          echo "${RUNNER_TEMP}/lint-bin" >> "${GITHUB_PATH}"
+          shellcheck --version
 
       - name: Print ShellCheck version
         run: shellcheck --version
