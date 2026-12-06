@@ -189,7 +189,7 @@ def render_jinja_template(
     log.debug(f"Template context: {context}")
 
     log.info(f"Loading template: {template_dir}/{template_file}")
-    env = Environment(loader=FileSystemLoader(template_dir))
+    env = Environment(loader=FileSystemLoader(template_dir), keep_trailing_newline=True)
     template = env.get_template(template_file)
 
     log.debug("Rendering context into template")
