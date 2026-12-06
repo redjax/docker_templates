@@ -1,10 +1,13 @@
 ﻿---
 services:
   satisfactory-server:
+    image: "robtme/satisfactory-server:${SATISFACTORY_IMG_TAG:-latest}"
     container_name: "satisfactory-server"
     restart: unless-stopped
     hostname: "satisfactory-server"
-    image: "robtme/satisfactory-server:${SATISFACTORY_IMG_TAG:-latest}"
+    mem_limit: ${RAM_LIMIT:-12G}
+    mem_reservation: ${RAM_RESERVATION:-4G}
+    cpu_count: ${CPU_COUNT:-4}
     ports:
       - "${SERVER_GAME_PORT:-7777}:7777/tcp"
       - "${SERVER_GAME_PORT:-7777}:7777/udp"
@@ -34,6 +37,3 @@ services:
       TIMEOUT: ${TIMEOUT:-30}
 
       VMOVERRIDE: ${CHECK_VM_CPU:-false}
-    mem_limit: ${RAM_LIMIT:-12G}
-    mem_reservation: ${RAM_RESERVATION:-4G}
-    cpu_count: ${CPU_COUNT:-4}
