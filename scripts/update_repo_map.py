@@ -102,7 +102,7 @@ def save_categories_to_json(
 
     Path(json_file).parent.mkdir(parents=True, exist_ok=True)
     with open(json_file, "w", encoding="utf-8") as f:
-        f.write(json_data)
+        f.write(json_data + "\n")
     log.info(f"Saved JSON to: {json_file}")
 
 
