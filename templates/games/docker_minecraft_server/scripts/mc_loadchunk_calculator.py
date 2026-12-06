@@ -9,6 +9,7 @@ and the script will return the chunk address for those coordinates.
 
 Copy and paste the command output into your game to keep that chunk loaded.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,13 +39,12 @@ def main():
     chunk_x, chunk_z = block_to_chunk(args.x, args.z)
     command = f"/forceload add {chunk_x} {chunk_z} {chunk_x} {chunk_z}"
 
-    print(f"> Forceload command:")
+    print("> Forceload command:")
     print(f"    {command}")
 
-    print(f"\nIf you are in the Nether/End, use this instead:")
+    print("\nIf you are in the Nether/End, use this instead:")
     print(f"  /execute in minecraft:overworld run {command}")
 
 
 if __name__ == "__main__":
     main()
-

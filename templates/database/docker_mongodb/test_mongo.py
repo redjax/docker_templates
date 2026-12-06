@@ -1,4 +1,5 @@
-"""This guide helped me a lot: https://medium.com/codervlogger/python-mongodb-tutorial-using-docker-52f330852b4c"""
+"""A guide that helped me a lot: https://medium.com/codervlogger/python-mongodb-tutorial-using-docker-52f330852b4c."""
+
 from __future__ import annotations
 
 from pymongo import MongoClient
@@ -113,7 +114,6 @@ print_example_customers_db(client)
 
 
 def delete_from_db(mongo_client, db_name, collection_name, delete_query):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -130,7 +130,6 @@ print_example_customers_db(client)
 
 
 def print_index(mongo_client, db_name, collection_name):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -140,7 +139,6 @@ def print_index(mongo_client, db_name, collection_name):
 
 
 def create_initial_index(mongo_client, db_name, collection_name):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -152,7 +150,6 @@ def create_initial_index(mongo_client, db_name, collection_name):
 
 
 def create_new_index(mongo_client, db_name, collection_name, index_on):
-
     db = mongo_client[db_name]
     collection = db[collection_name]
 
@@ -172,7 +169,6 @@ print(name_index)
 
 
 def drop_index(mongo_client, db_name, collection_name, index_val):
-
     index_val = f"{index_val}_1"
 
     db = mongo_client[db_name]
