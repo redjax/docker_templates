@@ -31,7 +31,7 @@ def parse_arguments(subparsers):
         default=TEMPLATES_ROOT,
         help="Root directory for templates",
     )
-    
+
     ## Path where JSON/CSV/filecount files will be saved
     count_parser.add_argument(
         "--output-dir",
@@ -39,7 +39,7 @@ def parse_arguments(subparsers):
         default=METADATA_DIR,
         help="Directory to save output files",
     )
-    
+
     ## Ignore patterns
     count_parser.add_argument(
         "--ignore",
@@ -48,16 +48,16 @@ def parse_arguments(subparsers):
         default=IGNORE_IN_COUNT,
         help="Ignore matching file/directory patterns in count",
     )
-    
+
     ## Beacons
     count_parser.add_argument(
         "--beacon",
         type=list[str],
         nargs="*",
         default=TEMPLATE_BEACONS_DICT["docker_template"]["beacon"],
-        help="1 or more beacon filename to search for, i.e. '.category', '.docker-compose.template'"
+        help="1 or more beacon filename to search for, i.e. '.category', '.docker-compose.template'",
     )
-    
+
     ## When present, save the count of templates to a file
     count_parser.add_argument(
         "--save",
@@ -65,7 +65,7 @@ def parse_arguments(subparsers):
         default=False,
         help="Save the count of templates",
     )
-    
+
     ## Plaintext file to save count to
     count_parser.add_argument(
         "--count-file",
@@ -73,7 +73,7 @@ def parse_arguments(subparsers):
         default=TEMPLATES_COUNT_FILE,
         help="File to save the count of templates to",
     )
-    
+
     ## When present, updates the README.md file
     count_parser.add_argument(
         "--update-readme",
@@ -81,7 +81,7 @@ def parse_arguments(subparsers):
         default=False,
         help="Update the README file with the count of templates",
     )
-    
+
     ## README.md file to update
     count_parser.add_argument(
         "--readme-file",
@@ -89,19 +89,21 @@ def parse_arguments(subparsers):
         default="./README.md",
         help="Path to the README file",
     )
-    
+
     count_parser.set_defaults(func=count)
 
 
 def save_count_to_file(templates: list[dict[str, t.Union[str, Path]]], count_file: str):
     count: int = len(templates)
-    
+
     if Path(count_file).exists():
         with open(count_file, "r") as f:
             existing_count = int(f.read())
-            
+
             if count == existing_count:
-                log.warning(f"Repository count has not changed. Counted [{count}] {'template' if count == 1 else 'templates'}")
+                log.warning(
+                    f"Repository count has not changed. Counted [{count}] {'template' if count == 1 else 'templates'}"
+                )
 
     try:
         with open(count_file, "w") as f:
@@ -152,14 +154,14 @@ def count(args: argparse.Namespace) -> int:
     count_file = args.count_file
     update_readme = args.update_readme
     readme_file = args.readme_file
-    beacons = args.beacon  
-    
+    beacons = args.beacon
+
     ## Set defaults to avoid mutable default arguments issue
     if ignore_patterns is None:
         ignore_patterns = []
     elif isinstance(ignore_patterns, str):
         ignore_patterns = [ignore_patterns]
-        
+
     if beacons is None:
         beacons = []
     if isinstance(beacons, str):
@@ -175,7 +177,7 @@ def count(args: argparse.Namespace) -> int:
         raise FileNotFoundError(
             f"Could not find templates root directory at path: '{templates_root_dir}'"
         )
-    
+
     ## Discover templates in templates root path
     try:
         templates = search.find_template_beacons(
@@ -188,7 +190,7 @@ def count(args: argparse.Namespace) -> int:
         log.error(msg)
 
         raise
-    
+
     ## No templates found
     if not templates or len(templates) == 0:
         log.warning(f"No templates found at path '{templates_root_dir}'.")
@@ -198,12 +200,16 @@ def count(args: argparse.Namespace) -> int:
         try:
             save_count_to_file(templates=templates, count_file=count_file)
         except Exception as exc:
-            log.error(f"Error saving templates count to file '{count_file}'. Details: {exc}")
-    
+            log.error(
+                f"Error saving templates count to file '{count_file}'. Details: {exc}"
+            )
+
     if update_readme:
         update_readme_count(readme_file=readme_file, new_count=len(templates))
 
-    log.info(f"Found [{len(templates)}] {'template' if len(templates) == 1 else 'templates'}")
+    log.info(
+        f"Found [{len(templates)}] {'template' if len(templates) == 1 else 'templates'}"
+    )
 
     ## Return count of templates
     return len(templates) if templates else 0

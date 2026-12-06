@@ -4,6 +4,7 @@ from pathlib import Path
 
 __all__ = ["is_ignored"]
 
+
 def is_ignored(
     file: Path, ignore_patterns: list[str], templates_root_dir: Path
 ) -> bool:

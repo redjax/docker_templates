@@ -10,6 +10,6 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 log = logging.getLogger(__name__)
 
 from metadata.main import run
-    
+
 if __name__ == "__main__":
     run()
