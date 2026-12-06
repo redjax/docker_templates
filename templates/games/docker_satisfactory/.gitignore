@@ -1,6 +1,7 @@
 config/*
 config/sftpgo/*
 config/satisfactory/*
+backups/*
 
 !config/
 !config/sftpgo
