@@ -10,7 +10,7 @@ if [[ -f "$OUTPUT_FILE" ]]; then
   echo "[WARNING] Secret key file already exists at path: ${OUTPUT_FILE}."
 
   echo ""
-  
+
   while true; do
     read -n 1 -r -p "Overwrite? (y/n): " _choice
     echo ""
@@ -29,7 +29,7 @@ if [[ -f "$OUTPUT_FILE" ]]; then
         ;;
     esac
   done
-  
+
 fi
 
 ## Generate a random 32-byte (256-bit) base64-encoded secret key and save to secret.key

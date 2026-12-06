@@ -32,7 +32,7 @@ zabbix
 > [Click here for official Zabbix agent installation/configuration docs](https://www.zabbix.com/documentation/current/en/manual/concepts/agent)
 
 ### Install Zabbix agent
- 
+
 The [`install-zabbix-agent.sh` script](./scripts/install-zabbix-agent.sh) can handle installation of the Zabbix agent across a range of Linux hosts. The script detects the platform, and accepts inputs to install & configure the Zabbix agent on a host. Run with `-h` or `--help` to see options.
 
 Example installation, sets server IP to `192.168.1.7` and adds 2 metadata tags, `autoregister` and `os=linux`:
@@ -69,7 +69,7 @@ In the Zabbix server UI, open `Alerts > Actions > Autoregistration actions` and 
   - When finished, click the `Add` button
 - Click the `Add` button to add another action
   - In the `Operation` dropdown, choose `Link template`
-  - Type the name of a template, i.e. 
+  - Type the name of a template, i.e.
 
 Now when you start the agent, it should automatically register itself with Zabbix.
 

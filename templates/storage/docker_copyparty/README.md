@@ -42,4 +42,4 @@ In the example above, if you wanted to access the host volume as the `exampleuse
 
 After doing the [initial setup](#setup), run `docker compose up -d` and navigate to `http(s)://<hostname-or-fqdn>:3923` to access Copyparty's webUI. If you used a different value for `COPYPARTY_HTTP_PORT`, use that value instead of `:3923`.
 
-If you setup access controls in your `copyparty.conf`, 
+If you setup access controls in your `copyparty.conf`,

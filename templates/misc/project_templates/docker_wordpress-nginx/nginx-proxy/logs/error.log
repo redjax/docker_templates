@@ -1,6 +1,6 @@
 2021/11/04 03:29:22 [notice] 21#21: using the "epoll" event method
 2021/11/04 03:29:22 [notice] 21#21: nginx/1.21.3
-2021/11/04 03:29:22 [notice] 21#21: built by gcc 8.3.0 (Debian 8.3.0-6) 
+2021/11/04 03:29:22 [notice] 21#21: built by gcc 8.3.0 (Debian 8.3.0-6)
 2021/11/04 03:29:22 [notice] 21#21: OS: Linux 5.10.63-v7l+
 2021/11/04 03:29:22 [notice] 21#21: getrlimit(RLIMIT_NOFILE): 1048576:1048576
 2021/11/04 03:29:22 [notice] 21#21: start worker processes

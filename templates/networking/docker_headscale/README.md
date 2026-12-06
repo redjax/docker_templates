@@ -19,7 +19,7 @@ Self-hosted implementation of the Tailscale control plane.
       - `./scripts/create-headscale-apikeys.sh`: Create the API key for Headscale-UI.
   - Configure your reverse proxy, cloudflare, etc
   - Navigate to your `headscale-ui` address
-    - 
+    -
 
 ## Notes
 

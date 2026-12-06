@@ -42,16 +42,16 @@ $> ip a
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
     inet 127.0.0.1/8 scope host lo
        valid_lft forever preferred_lft forever
-    inet6 ::1/128 scope host noprefixroute 
+    inet6 ::1/128 scope host noprefixroute
        valid_lft forever preferred_lft forever
 2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
     link/ether 96:00:03:d3:25:6c brd ff:ff:ff:ff:ff:ff
     altname enp1s0
     inet xxx.xxx.xxx.xxx/xx brd xxx.xxx.xxx.xxx scope global dynamic eth0  #<-- copy your IP address, change the last .xxx to 0 and use the same /xx
        valid_lft 58420sec preferred_lft 58420sec
-    inet6 2a01:4ff:f0:a136::1/64 scope global 
+    inet6 2a01:4ff:f0:a136::1/64 scope global
        valid_lft forever preferred_lft forever
-    inet6 fe80::9400:3ff:fed3:256c/64 scope link 
+    inet6 fe80::9400:3ff:fed3:256c/64 scope link
        valid_lft forever preferred_lft forever
 
 ```
@@ -68,13 +68,13 @@ $> ip a
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
     inet 127.0.0.1/8 scope host lo
        valid_lft forever preferred_lft forever
-    inet6 ::1/128 scope host proto kernel_lo 
+    inet6 ::1/128 scope host proto kernel_lo
        valid_lft forever preferred_lft forever
 2: wg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420 qdisc noqueue state UNKNOWN group default qlen 1000
-    link/none 
+    link/none
     inet xxx.xxx.xxx.xxx/xx scope global wg0
        valid_lft forever preferred_lft forever
-269: eth0@if270: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+269: eth0@if270: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
     link/ether 02:42:ac:15:00:02 brd ff:ff:ff:ff:ff:ff link-netnsid 0
     inet 172.21.0.2/16 brd 172.21.255.255 scope global eth0  #<-- copy your IP address, change the last .xxx to 0 and use the same /xx
        valid_lft forever preferred_lft forever

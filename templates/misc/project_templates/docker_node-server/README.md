@@ -12,7 +12,7 @@
 3. Edit .env
   * Any required variables will be in the "Required" section
 4. Edit src/config/confs/*.json
-  * This file is created from an example. 
+  * This file is created from an example.
     * Certain values are there as an example
     * Build the secrets file from scratch after cloning if you have, i.e. an API key
 5. Build the container
@@ -21,7 +21,7 @@
   * $>docker-compose up -d
   * (OPTIONAL) you can do steps 5 and 6 in one with:
     * $>docker-compose up -d --build
-  
+
 Access the site from http://your-ip:port  (default port is 8080)
   i.e. http://192.168.1.124:8080 or http://localhost:8080 (if running stack locally)
 
@@ -29,7 +29,7 @@ Access the site from http://your-ip:port  (default port is 8080)
 
 *I will try to keep the master branch's README up to date with changes merged from rc.*
 
-The project has 2 states: 
+The project has 2 states:
 * production
 * dev/development
 

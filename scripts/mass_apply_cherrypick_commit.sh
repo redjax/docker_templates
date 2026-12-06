@@ -32,7 +32,7 @@ for branch in $(git branch --format='%(refname:short)'); do
     fi
 
     echo "Switching to branch: $branch"
-    
+
     # Check for uncommitted changes and stash if needed
     if ! git diff-index --quiet HEAD --; then
         echo "Stashing uncommitted changes..."
