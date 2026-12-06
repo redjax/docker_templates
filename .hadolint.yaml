@@ -1,0 +1,8 @@
+---
+ignored:
+  ## Pinning OS package versions breaks builds when the distro archive updates
+  - DL3008 # apt-get install: pin versions
+  - DL3018 # apk add: pin versions
+
+  ## Pip packages in small utility images are intentionally left unpinned
+  - DL3013 # pip install: pin versions

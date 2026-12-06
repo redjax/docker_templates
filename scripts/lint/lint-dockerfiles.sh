@@ -9,6 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "${SCRIPT_DIR}/lib/common.sh"
 
+HADOLINT_CONFIG="${REPO_ROOT}/.hadolint.yaml"
+
 SCRIPT_NAME="./scripts/lint/lint-dockerfiles.sh"
 DESCRIPTION="Lint Dockerfiles in Docker Compose template directories using hadolint.
 
@@ -24,6 +26,11 @@ EXAMPLES="  ${SCRIPT_NAME}
 if require_help_or_target "$@"; then
   show_help "${SCRIPT_NAME}" "${DESCRIPTION}" "${EXAMPLES}"
   exit 0
+fi
+
+if [[ ! -f "${HADOLINT_CONFIG}" ]]; then
+  printf 'error: hadolint config not found: %s\n' "${HADOLINT_CONFIG}" >&2
+  exit 2
 fi
 
 ## Accept --verbose for compatibility without printing successful files.
@@ -51,7 +58,7 @@ trap 'rm -f "${output_file}"' EXIT
 for file in "${files[@]}"; do
   relative="${file#"${REPO_ROOT}/"}"
 
-  if hadolint --no-color "$file" >"${output_file}" 2>&1; then
+  if hadolint --config "${HADOLINT_CONFIG}" --no-color "$file" >"${output_file}" 2>&1; then
     status="PASS"
   else
     status="FAIL"
@@ -61,7 +68,7 @@ for file in "${files[@]}"; do
   ## Save all results to the report, including successful files.
   {
     printf '%s %s\n' "${status}" "${relative}"
-    printf '$ hadolint --no-color %q\n' "${file}"
+    printf '$ hadolint --config %q --no-color %q\n' "${HADOLINT_CONFIG}" "${file}"
     cat "${output_file}"
     printf '\n'
   } >>"${results_file}"
