@@ -99,7 +99,6 @@ max-complexity = 10
 combine-as-imports = true
 force-sort-within-sections = true
 force-wrap-aliases = true
-lines-after-imports = 1
 order-by-type = true
 relative-imports-order = "closest-to-furthest"
 required-imports = ["from __future__ import annotations"]
