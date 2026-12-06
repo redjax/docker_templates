@@ -6,6 +6,10 @@ set -euo pipefail
 #                                          #
 # Writes a self-contained result file.     #
 # Does not print routine console output.   #
+#                                          #
+# Checks syntax and structure only: no     #
+# variable interpolation and no env files, #
+# so templates validate without .env data. #
 ############################################
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,6 +23,12 @@ work_dir="${COMPOSE_VALIDATE_WORK_DIR:?COMPOSE_VALIDATE_WORK_DIR is required}"
 
 result_id="$(printf '%s' "${relative}" | md5sum | cut -d' ' -f1)"
 result_file="${work_dir}/${result_id}.result"
+
+## Never pick up a stray .env from the working directory.
+export COMPOSE_DISABLE_ENV_FILE=1
+
+## Validate structure only: skip variable interpolation and env file resolution.
+declare -a config_flags=(config -q --no-interpolate --no-env-resolution)
 
 find_parent_compose() {
   local start_file="$1"
@@ -62,11 +72,11 @@ trap 'rm -f "${output_file}"' EXIT
 
 ## First try the file as a standalone Compose project.
 printf -v validation_command \
-  'docker compose -f %q config -q' "${file}"
+  'docker compose -f %q %s' "${file}" "${config_flags[*]}"
 
 validation_description="${relative}"
 
-if docker compose -f "${file}" config -q >"${output_file}" 2>&1; then
+if docker compose -f "${file}" "${config_flags[@]}" >"${output_file}" 2>&1; then
   write_result \
     "PASS" \
     "${validation_description}" \
@@ -84,13 +94,13 @@ if parent_compose="$(find_parent_compose "${file}")"; then
     validation_description="${parent_relative} + ${relative}"
 
     printf -v validation_command \
-      'docker compose -f %q -f %q config -q' \
-      "${parent_compose}" "${file}"
+      'docker compose -f %q -f %q %s' \
+      "${parent_compose}" "${file}" "${config_flags[*]}"
 
     if docker compose \
       -f "${parent_compose}" \
       -f "${file}" \
-      config -q >"${output_file}" 2>&1; then
+      "${config_flags[@]}" >"${output_file}" 2>&1; then
       write_result \
         "PASS" \
         "${validation_description}" \

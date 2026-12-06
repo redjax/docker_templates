@@ -14,9 +14,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/common.sh"
 
 SCRIPT_NAME="./scripts/lint/validate-compose.sh"
-DESCRIPTION="Validate Docker Compose files using docker compose config.
+DESCRIPTION="Validate Docker Compose file syntax and structure using docker compose config.
 
-Only failed validations and their diagnostics are printed.
+Variables are not interpolated and env files are not read, so templates validate
+without any .env files. Only failed validations and their diagnostics are printed.
 The final lines show how many files were checked and how many had failures.
 Complete results are saved to the output directory."
 EXAMPLES="  ${SCRIPT_NAME}
@@ -36,7 +37,13 @@ parse_verbose_flag "$@"
 
 PATTERN='^.*/templates/.*compose[^/]*\.ya?ml$'
 
-mapfile -t files < <(resolve_targets "${PATTERN}" "${script_args[@]}")
+mapfile -t all_files < <(resolve_targets "${PATTERN}" "${script_args[@]}")
+
+## Unrendered cookiecutter templates are not valid Compose files.
+files=()
+for f in "${all_files[@]}"; do
+  [[ "${f}" == */_cookiecutter/* ]] || files+=("${f}")
+done
 
 results_file="${OUTPUT_DIR}/compose-config.txt"
 detailed_results_file="${OUTPUT_DIR}/compose-config-detailed.txt"
@@ -95,8 +102,8 @@ for result in "${work_dir}"/*.result; do
 
     printf 'FAIL %s\n' "${description}"
 
-    ## Print everything after the OUTPUT marker.
-    sed '1,/^OUTPUT:$/d' "${result}"
+    ## Print everything after the OUTPUT marker, minus warning noise.
+    sed '1,/^OUTPUT:$/d' "${result}" | grep -v 'level=warning' || true
 
     printf '\n'
   fi
