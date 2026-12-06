@@ -68,7 +68,8 @@ def cd(newdir):
         yield
     finally:
         os.chdir(prevdir)
-        
+
+
 def find_free_port(host_addr: str = "0.0.0.0", start_port=8000) -> int:
     """Find a free port starting from a specific port number.
 
@@ -96,6 +97,7 @@ def find_free_port(host_addr: str = "0.0.0.0", start_port=8000) -> int:
                 log.info(f"Port {port} is in use, trying the next port.")
                 port += 1
 
+
 def install_uv_project(session: nox.Session, external: bool = False) -> None:
     """Method to install uv and the current project in a nox session."""
     log.info("Installing uv in session")
@@ -104,7 +106,8 @@ def install_uv_project(session: nox.Session, external: bool = False) -> None:
     session.run("uv", "sync", external=external)
     log.info("Installing project")
     session.run("uv", "pip", "install", ".", external=external)
-    
+
+
 ##############
 # Repository #
 ##############
@@ -122,7 +125,7 @@ def dev(session: nox.Session) -> None:
       the project and all it's development dependencies.
     """
     install_uv_project(session)
-    
+
 
 @nox.session(python=[DEFAULT_PYTHON], name="ruff-lint", tags=["ruff", "clean", "lint"])
 def run_linter(session: nox.Session, lint_paths: list[str] = DEFAULT_LINT_PATHS):
@@ -188,7 +191,7 @@ def export_requirements(session: nox.Session, requirements_output_dir: Path):
 
             requirements_output_dir: Path = Path("./")
 
-    session.install(f"uv")
+    session.install("uv")
 
     log.info("Exporting production requirements")
     session.run(
@@ -208,10 +211,11 @@ def export_requirements(session: nox.Session, requirements_output_dir: Path):
 
 @nox.session(python=[DEFAULT_PYTHON], name="vulture-check", tags=["quality"])
 def run_vulture_check(session: nox.Session):
-    session.install(f"vulture")
+    session.install("vulture")
 
     log.info("Checking for dead code with vulture")
     session.run("vulture", APP_SRC, "--min-confidence", "100")
+
 
 @nox.session(python=[DEFAULT_PYTHON], name="detect-secrets", tags=["quality"])
 def scan_for_secrets(session: nox.Session):
@@ -219,7 +223,8 @@ def scan_for_secrets(session: nox.Session):
 
     log.info("Scanning project for secrets")
     session.run("detect-secrets", "scan")
-    
+
+
 @nox.session(python=[DEFAULT_PYTHON], name="radon-code-complexity", tags=["quality"])
 def radon_code_complexity(session: nox.Session):
     session.install("radon")
@@ -298,7 +303,7 @@ def xenon_scan(session: nox.Session):
     log.info("Scanning complexity with xenon")
     try:
         session.run("xenon", "-b", "B", "-m", "C", "-a", "C", APP_SRC)
-    except Exception as exc:
+    except Exception:
         log.warning(
-            f"\nNote: For some reason, this always 'fails' with exit code 1. Xenon still works when running in a Nox session, it seems this error can be ignored."
+            "\nNote: For some reason, this always 'fails' with exit code 1. Xenon still works when running in a Nox session, it seems this error can be ignored."
         )

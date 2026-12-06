@@ -16,6 +16,7 @@ from project_cli.constants import (
 
 log = logging.getLogger(__name__)
 
+
 def count_templates():
     ## Define args & pass into count subcommand
     args = argparse.Namespace(
@@ -28,19 +29,25 @@ def count_templates():
         update_readme=True,
         readme_file="README.md",
     )
-    
+
     log.info(f"Counting templates in path '{args.templates_root_dir}'")
     try:
         return count.count(args)
     except Exception as exc:
         log.error(f"Error saving templates count. Details: {exc}")
         exit(1)
-    
+
+
 def main():
     # count.count()
     count_templates()
 
+
 if __name__ == "__main__":
-    logging.basicConfig(level="INFO", format="%(asctime)s | %(levelname)s |> %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+    logging.basicConfig(
+        level="INFO",
+        format="%(asctime)s | %(levelname)s |> %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
 
     main()
