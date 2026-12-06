@@ -5,19 +5,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "templates/**"
-      - "scripts/**"
-      - "**/*.py"
-      - "**/*.pyi"
-      - ".github/workflows/**"
-      - ".yamllint"
-      - ".yamllint.yml"
-      - ".yamllint.yaml"
-      - ".hadolint.yaml"
-      - ".hadolint.yml"
-      - ".shellcheckrc"
-      - "ruff.toml"
     types:
       - opened
       - synchronize
@@ -32,8 +19,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Determine required checks
+    runs-on: ubuntu-latest
+    outputs:
+      lint: ${{ steps.changes.outputs.lint }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Determine changed files
+        id: changes
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          changed_files="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          printf 'Changed files:\n%s\n' "$changed_files"
+
+          lint=false
+          while IFS= read -r file; do
+            case "$file" in
+              templates/*|scripts/*|.github/workflows/*|\
+              *.py|*.pyi|\
+              .yamllint|.yamllint.yml|.yamllint.yaml|\
+              .hadolint.yaml|.hadolint.yml|\
+              .shellcheckrc|ruff.toml|pyproject.toml)
+                lint=true
+                break
+                ;;
+            esac
+          done <<< "$changed_files"
+
+          echo "Lint required: $lint"
+          echo "lint=$lint" >> "$GITHUB_OUTPUT"
+
   lint:
     name: Lint and validate
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
     uses: ./.github/workflows/lint-validate.yml
     with:
       lint_yaml: true
@@ -42,3 +71,18 @@ jobs:
       lint_python: true
       lint_bash: true
       verbose: true
+
+  renovate-gate:
+    name: Renovate gate
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - lint
+    if: ${{ always() }}
+    steps:
+      - name: Fail if any required job did not succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null
