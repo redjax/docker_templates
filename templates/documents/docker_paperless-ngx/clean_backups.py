@@ -172,9 +172,7 @@ def clean_dir(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Clean old Paperless export backups."
-    )
+    parser = argparse.ArgumentParser(description="Clean old Paperless export backups.")
 
     parser.add_argument(
         "--dry-run",
@@ -224,4 +222,3 @@ if __name__ == "__main__":
         keep_backups=args.keep,
         backup_dir=args.backup_dir,
     )
-

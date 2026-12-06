@@ -25,8 +25,23 @@ TEMPLATES_METADATA_JSON_FILE: str = f"{METADATA_DIR}/templates.json"
 TEMPLATES_METADATA_CSV_FILE: str = f"{METADATA_DIR}/templates.csv"
 TEMPLATES_COUNT_FILE: str = f"{METADATA_DIR}/templates_count"
 
-DOCKER_TEMPLATE_INDICATORS: str = ["*.env", "compose.yml", "docker-compose.yml", "*.env.example"]
-TEMPLATE_BEACONS_DICT: dict = {"category": {"beacon": ".category", "friendly_name": "Template category directory"}, "docker_template": {"beacon": ".docker-compose.template", "friendly_name": "Docker Compose template"}, "cookiecutter_template": {"beacon": ".cookiecutter.template", "friendly_name": "Cookiecutter template"}}
+DOCKER_TEMPLATE_INDICATORS: str = [
+    "*.env",
+    "compose.yml",
+    "docker-compose.yml",
+    "*.env.example",
+]
+TEMPLATE_BEACONS_DICT: dict = {
+    "category": {"beacon": ".category", "friendly_name": "Template category directory"},
+    "docker_template": {
+        "beacon": ".docker-compose.template",
+        "friendly_name": "Docker Compose template",
+    },
+    "cookiecutter_template": {
+        "beacon": ".cookiecutter.template",
+        "friendly_name": "Cookiecutter template",
+    },
+}
 TEMPLATE_BEACONS: list[str] = [v["beacon"] for k, v in TEMPLATE_BEACONS_DICT.items()]
 
 IGNORE_TEMPLATE_CATEGORIES: list[str] = []

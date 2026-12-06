@@ -10,73 +10,82 @@ from halo import Halo
 from loguru import logger as log
 import schedule
 
-def return_palworld_rpc_controller(container_name: str, debug: bool = False) -> PalworldRPCController:
+def return_palworld_rpc_controller(
+    container_name: str, debug: bool = False
+) -> PalworldRPCController:
     """Initialize & return a PalworldRPCController class.
-    
+
     Params:
         container_name (str): Name of the palworld server container.
         debug (bool): If True, debug logging will be enabled.
-    
+
     Returns:
         PalworldRPCController: An instance of the PalworldRPCController class.
 
     """
-    controller: PalworldRPCController = PalworldRPCController(container_name=container_name, debug=debug)
-    
+    controller: PalworldRPCController = PalworldRPCController(
+        container_name=container_name, debug=debug
+    )
+
     return controller
 
 
 def check_online_players(container_name: str, debug: bool = False):
-    rpc_client: PalworldRPCController = return_palworld_rpc_controller(container_name=container_name, debug=debug)
-    
+    rpc_client: PalworldRPCController = return_palworld_rpc_controller(
+        container_name=container_name, debug=debug
+    )
+
     log.info("Checking for online players")
     try:
         online_players: list = rpc_client.get_players()
     except Exception as exc:
         msg = f"({type(exc)}) Error getting list of online players. Details: {exc}"
         log.error(msg)
-        
+
         return
-    
+
     if online_players is None or len(online_players) == 0:
         log.info("No players online.")
         return
-    
+
     log.info(f"[{len(online_players)}] player(s) online")
     log.debug(f"Online players: {online_players}")
-    
+
     return online_players
-    
+
 
 def start_server(container_name: str, debug: bool = False) -> bool:
-    rpc_client: PalworldRPCController = return_palworld_rpc_controller(container_name=container_name, debug=debug)
-    
+    rpc_client: PalworldRPCController = return_palworld_rpc_controller(
+        container_name=container_name, debug=debug
+    )
+
     ## Attempt a docker command to see if the container is online
     log.debug("Check if server is already online")
     try:
         _up_test = rpc_client.update_server()
         log.info("Server is already online.")
-        
-        
+
         return
-    except Exception as exc:
+    except Exception:
         log.info("Server is not online. Continuing with startup sequence.")
-    
+
     log.info("Starting server")
     try:
         rpc_client.start_server()
-        
+
         return True
     except Exception as exc:
         msg = f"({type(exc)}) Error starting server. Details: {exc}"
         log.error(msg)
-        
+
         return False
-    
-    
-def stop_server(container_name: str, debug: bool = False) -> bool:    
-    rpc_client: PalworldRPCController = return_palworld_rpc_controller(container_name=container_name, debug=debug)
-    
+
+
+def stop_server(container_name: str, debug: bool = False) -> bool:
+    rpc_client: PalworldRPCController = return_palworld_rpc_controller(
+        container_name=container_name, debug=debug
+    )
+
     log.info("Shutting down server if no players online.")
 
     try:
@@ -84,20 +93,20 @@ def stop_server(container_name: str, debug: bool = False) -> bool:
     except Exception as exc:
         msg = f"({type(exc)}) Error getting list of online players. Continuing with shutdown sequence. Details: {exc}"
         log.error(msg)
-        
+
         raise exc
-    
+
     if online_players is None or len(online_players) == 0:
         log.info("No players online. Shutting down server.")
-    
+
         try:
             rpc_client.shutdown_server(countdown=0)
-            
+
             return True
         except Exception as exc:
             msg = f"({type(exc)}) Error shutting down server. Details: {exc}"
             log.error(msg)
-            
+
             return
     else:
         log.info(f"[{len(online_players)}] player(s) online. Skipping shutdown.")
@@ -105,19 +114,22 @@ def stop_server(container_name: str, debug: bool = False) -> bool:
 
 
 def server_sleep_schedule(container_name: str, debug: bool = False) -> bool:
-    spinner = Halo(text="Running server sleep schedule", spinner="dots" )
-    
+    spinner = Halo(text="Running server sleep schedule", spinner="dots")
+
     ## Log a heartbeat to verify schedule is running
     schedule.every(30).seconds.do(lambda: log.info("Sleep schedule heartbeat"))
 
     ## Start the server
     #  Set to 241 seconds to avoid collisions with shutdown schedule
-    schedule.every(241).seconds.do(start_server, container_name=container_name, debug=debug)
-    
+    schedule.every(241).seconds.do(
+        start_server, container_name=container_name, debug=debug
+    )
 
     ## Stop the server
-    schedule.every(5).minutes.do(stop_server, container_name=container_name, debug=debug)
-    
+    schedule.every(5).minutes.do(
+        stop_server, container_name=container_name, debug=debug
+    )
+
     ## Run scheduled tasks
     log.info("Starting server sleep schedule")
     try:
@@ -129,15 +141,20 @@ def server_sleep_schedule(container_name: str, debug: bool = False) -> bool:
         spinner.stop()
         msg = f"({type(exc)}) Error running server sleep schedule. Details: {exc}"
         log.error(msg)
-        
+
         raise exc
     except KeyboardInterrupt:
         spinner.stop()
         log.info("Keyboard interrupt detected. Stopping server sleep schedule.")
         return
 
-    
+
 if __name__ == "__main__":
-    setup.setup_logging(log_level="DEBUG", colorize=True, add_error_file_logger=True, add_file_logger=True)
-    
+    setup.setup_logging(
+        log_level="DEBUG",
+        colorize=True,
+        add_error_file_logger=True,
+        add_file_logger=True,
+    )
+
     server_sleep_schedule(container_name="palworld-server", debug=True)
