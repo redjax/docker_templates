@@ -93,7 +93,7 @@ env:
   YAMLLINT_VERSION: "1.35.1"
 
   # renovate: datasource=github-releases depName=hadolint/hadolint
-  HADOLINT_VERSION: "2.12.0"
+  HADOLINT_VERSION: "2.15.1"
 
   # renovate: datasource=pypi depName=ruff
   RUFF_VERSION: "0.17.1"
@@ -237,7 +237,7 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/lint-bin"
 
           curl --fail --silent --show-error --location \
-            "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-Linux-x86_64" \
+            "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64" \
             --output "${RUNNER_TEMP}/lint-bin/hadolint"
 
           chmod +x "${RUNNER_TEMP}/lint-bin/hadolint"
