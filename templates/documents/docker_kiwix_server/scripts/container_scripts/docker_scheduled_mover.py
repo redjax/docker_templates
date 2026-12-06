@@ -5,20 +5,24 @@
 # ]
 # ///
 
+from __future__ import annotations
+
 import argparse
+import datetime as dt
 import logging
 import os
 import time
-import datetime as dt
 
-from move_zims import main as move_zims_main
-from move_zims import setup_logging, print_script_env
-from move_zims import EmptyZimDirectoryException
+from move_zims import (
+    EmptyZimDirectoryException,
+    main as move_zims_main,
+    print_script_env,
+    setup_logging,
+)
 
 log = logging.getLogger(__name__)
 
 import schedule
-
 
 def parse_args():
     parser = argparse.ArgumentParser("mover_scheduler", description="Scheduler entrypoint for moving completed Kiwix zim files.")
@@ -38,10 +42,12 @@ def get_next_full_hour(now: dt.datetime | None = None) -> dt.datetime:
     """Return the next full hour datetime after `now`.
 
     If `now` is None, uses current time.
+
     Examples:
         1:30  -> 2:00
         8:16  -> 9:00
         23:59 -> next day 00:00
+
     """
     if now is None:
         now = dt.datetime.now()

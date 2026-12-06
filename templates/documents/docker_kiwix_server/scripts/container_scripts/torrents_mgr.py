@@ -5,10 +5,13 @@
 # ]
 # ///
 
-import logging
-import os
+from __future__ import annotations
+
 import argparse
 from dataclasses import dataclass, field
+import logging
+import os
+
 from transmission_rpc import Client
 
 log = logging.getLogger(__name__)
@@ -99,6 +102,7 @@ def test_transmission_connectivity(
     
     Returns:
         bool: True if connection succeeds, raises exception otherwise
+
     """
     try:
         log.info("Testing connection to Transmission server at %s:%s", host, port)

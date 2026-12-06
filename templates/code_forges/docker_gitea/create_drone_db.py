@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import sqlite3
 
 drone_db_file = "database.sqlite"

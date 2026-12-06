@@ -6,19 +6,23 @@
 # ]
 # ///
 
+from __future__ import annotations
+
 import argparse
+import datetime as dt
 import logging
 import os
 import time
-import datetime as dt
 
-from torrents_mgr import main as torrents_mgr_main
-from torrents_mgr import setup_logging, test_transmission_connectivity
+from torrents_mgr import (
+    main as torrents_mgr_main,
+    setup_logging,
+    test_transmission_connectivity,
+)
 
 log = logging.getLogger(__name__)
 
 import schedule
-
 
 def parse_args():
     parser = argparse.ArgumentParser("torrent_mgr_scheduler", description="Scheduler entrypoint for removing completed torrent files.")
@@ -38,10 +42,12 @@ def get_next_full_hour(now: dt.datetime | None = None) -> dt.datetime:
     """Return the next full hour datetime after `now`.
 
     If `now` is None, uses current time.
+
     Examples:
         1:30  -> 2:00
         8:16  -> 9:00
         23:59 -> next day 00:00
+
     """
     if now is None:
         now = dt.datetime.now()
@@ -56,10 +62,12 @@ def get_next_quarter_hour(now: dt.datetime | None = None) -> dt.datetime:
     """Return the next quarter-hour datetime after `now`.
 
     If `now` is None, uses current time.
+
     Examples:
         1:07  -> 1:15
         8:16  -> 8:30
         23:59 -> next day 00:00
+
     """
     if now is None:
         now = dt.datetime.now()

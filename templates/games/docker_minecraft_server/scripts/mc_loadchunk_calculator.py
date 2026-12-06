@@ -9,9 +9,10 @@ and the script will return the chunk address for those coordinates.
 
 Copy and paste the command output into your game to keep that chunk loaded.
 """
+from __future__ import annotations
 
-from pathlib import Path
 import argparse
+from pathlib import Path
 
 SCRIPT_NAME = Path(__file__).name
 

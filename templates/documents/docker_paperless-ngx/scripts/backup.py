@@ -1,11 +1,12 @@
-import subprocess
-import logging
+from __future__ import annotations
+
 import argparse
 import datetime as dt
+import logging
 from pathlib import Path
-import time
 import shutil
-
+import subprocess
+import time
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +66,6 @@ def check_compose_installed():
     
 def run_cmd(cmd, check=True):
     """Run a shell command and print output."""
-    
     log.info(f"Running: {' '.join(cmd) if isinstance(cmd, list) else cmd}")
     
     result = subprocess.run(cmd, shell=isinstance(cmd, str), check=check, capture_output=True, text=True)

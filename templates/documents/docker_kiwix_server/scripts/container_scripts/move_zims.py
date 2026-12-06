@@ -1,11 +1,13 @@
-import logging
-import typing as t
-import datetime as dt
-from pathlib import Path
-import os
-import shutil
+from __future__ import annotations
+
 import argparse
+import datetime as dt
+import logging
+import os
+from pathlib import Path
+import shutil
 import time
+import typing as t
 
 log = logging.getLogger(__name__)
 
