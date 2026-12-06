@@ -134,7 +134,7 @@ jobs:
           bash ./scripts/lint/lint-yaml.sh \
             >"${output_file}" 2>&1 || status=$?
 
-          if [[ "${VERBOSE_INPUT}" == true ]] || ((status > 1)); then
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
             cat "${output_file}"
           else
             awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
@@ -181,7 +181,7 @@ jobs:
           bash ./scripts/lint/validate-compose.sh \
             >"${output_file}" 2>&1 || status=$?
 
-          if [[ "${VERBOSE_INPUT}" == true ]] || ((status > 1)); then
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
             cat "${output_file}"
           else
             awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
@@ -236,7 +236,7 @@ jobs:
           bash ./scripts/lint/lint-dockerfiles.sh \
             >"${output_file}" 2>&1 || status=$?
 
-          if [[ "${VERBOSE_INPUT}" == true ]] || ((status > 1)); then
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
             cat "${output_file}"
           else
             awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
@@ -290,7 +290,7 @@ jobs:
           bash ./scripts/lint/lint-python.sh \
             >"${output_file}" 2>&1 || status=$?
 
-          if [[ "${VERBOSE_INPUT}" == true ]] || ((status > 1)); then
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
             cat "${output_file}"
           else
             awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
@@ -339,7 +339,7 @@ jobs:
           bash ./scripts/lint/lint-bash.sh \
             >"${output_file}" 2>&1 || status=$?
 
-          if [[ "${VERBOSE_INPUT}" == true ]] || ((status > 1)); then
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
             cat "${output_file}"
           else
             awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
