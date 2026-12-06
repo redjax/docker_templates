@@ -4,9 +4,9 @@ services:
     labels:
       - docker-volume-backup.stop-during-backup=satisfactory-data
 
-  sftpgo:
-    labels:
-      - docker-volume-backup.stop-during-backup=sftpgo
+  # sftpgo:
+  #   labels:
+  #     - docker-volume-backup.stop-during-backup=sftpgo
 
   offen-backup:
     image: offen/docker-volume-backup:${OFFEN_BACKUP_IMG_TAG:-v2}
