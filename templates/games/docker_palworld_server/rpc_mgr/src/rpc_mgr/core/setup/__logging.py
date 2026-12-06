@@ -4,7 +4,6 @@ import sys
 
 from loguru import logger
 
-
 def filter_info_debug_warning(record):
     return record["level"].name in ["WARNING", "INFO", "DEBUG"]
 

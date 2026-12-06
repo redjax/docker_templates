@@ -4,7 +4,6 @@ import subprocess
 
 from loguru import logger as log
 
-
 def execute_command(
     command: list[str],
     capture_output: bool = True,

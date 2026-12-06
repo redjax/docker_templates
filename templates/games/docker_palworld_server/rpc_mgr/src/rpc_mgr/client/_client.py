@@ -12,7 +12,6 @@ from .methods import execute_command
 
 from loguru import logger as log
 
-
 class PalworldRPCController:
     def __init__(self, container_name: str, debug: bool = False):
         self.container_name: str = container_name or "palworld"

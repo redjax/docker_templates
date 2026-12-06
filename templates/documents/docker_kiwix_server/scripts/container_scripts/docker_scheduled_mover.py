@@ -24,7 +24,6 @@ log = logging.getLogger(__name__)
 
 import schedule
 
-
 def parse_args():
     parser = argparse.ArgumentParser(
         "mover_scheduler",

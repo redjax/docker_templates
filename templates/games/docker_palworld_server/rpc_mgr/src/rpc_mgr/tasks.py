@@ -10,7 +10,6 @@ from halo import Halo
 from loguru import logger as log
 import schedule
 
-
 def return_palworld_rpc_controller(
     container_name: str, debug: bool = False
 ) -> PalworldRPCController:

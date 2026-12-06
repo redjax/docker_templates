@@ -5,7 +5,6 @@ import hashlib
 import hmac
 import json
 
-
 def base64url_encode(data: bytes) -> str:
     """Encodes data in Base64 URL format without padding."""
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()

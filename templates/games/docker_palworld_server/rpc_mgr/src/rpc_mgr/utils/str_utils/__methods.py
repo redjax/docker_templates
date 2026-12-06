@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 def format_seconds_to_timestr(seconds: int) -> str:
     """Converts an integer number of seconds into a human-readable duration string.
 
