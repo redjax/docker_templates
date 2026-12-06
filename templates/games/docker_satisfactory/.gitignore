@@ -1,1 +1,9 @@
+config/*
+config/sftpgo/*
 satisfactory/
+
+!config/
+!config/sftpgo
+
+!*example*.*
+!*.*example*
