@@ -6,4 +6,3 @@ PASSWORD=$(openssl rand -base64 32 | tr -d '\n' | tr '+/' '-_')
 
 echo "Generated admin password:"
 echo "$PASSWORD"
-

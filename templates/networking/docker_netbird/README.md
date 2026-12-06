@@ -26,7 +26,7 @@
 The initial setup for Netbird is a little bit complicated, but I wrote some scripts that make the process easier.
 
 The [template files](./templates) were created by running the [`bootstrap-netbird.sh` script](./scripts/bootstrap-netbird.sh).
- 
+
 This script downloads and runs the [official Netbird convenience script](https://docs.netbird.io/selfhosted/selfhosted-quickstart#installation-script) to create the initial Docker Compose stack in the `/tmp/netbird-bootstrap` directory.
 
 I then copied the files here and replaced values like the auth/store secret and domain with environment variables for substitution using the [`render-config.sh` script](./scripts/render-config.sh).

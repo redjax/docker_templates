@@ -10,7 +10,7 @@
 > `{instance="192.168.1.16:9100"}`
 >
 > This is an example query that shows available memory as a % of the total for just `192.168.1.16`:
-> 
+>
 > ```promql
 > (1 - (node_memory_MemAvailable_bytes{instance="192.168.1.16:9100"} / node_memory_MemTotal_bytes{instance="192.168.1.16:9100"})) * 100
 > ```

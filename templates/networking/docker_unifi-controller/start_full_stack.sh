@@ -20,4 +20,3 @@ docker compose \
   -f overlays/loki.yml \
   -f overlays/rsyslog.yml \
   up -d
-

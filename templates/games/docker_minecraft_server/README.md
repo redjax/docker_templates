@@ -77,7 +77,7 @@ When using a whitelist, you need to edit the [`compose.yml` file](./compose.yml)
 
 ### Modded server
 
-*[`minecraft-server` Docs: Working with mods and plugins](https://docker-minecraft-server.readthedocs.io/en/latest/mods-and-plugins/)* | 
+*[`minecraft-server` Docs: Working with mods and plugins](https://docker-minecraft-server.readthedocs.io/en/latest/mods-and-plugins/)* |
 *[`minecraft-server` Docs: Server types and modpack platforms](https://docker-minecraft-server.readthedocs.io/en/latest/types-and-platforms/)*
 
 Set the [`TYPE=<mod-manager>` environment variable](https://docker-minecraft-server.readthedocs.io/en/latest/types-and-platforms/) in your [`.env` file](./.env.example) to one of the following:

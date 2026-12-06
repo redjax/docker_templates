@@ -89,7 +89,7 @@ docker run --rm \
   bash -c "
         rm -rf /home/node/.n8n/* /home/node/.n8n/.[!.]* /home/node/.n8n/..?* 2>/dev/null || true &&
         tar xzf /restore/n8n_conf.tar.gz -C /home/node &&
-        
+
         rm -rf /files/* /files/.[!.]* /files/..?* 2>/dev/null || true &&
         tar xzf /restore/n8n_files.tar.gz -C /
     "

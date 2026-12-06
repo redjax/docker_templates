@@ -12,4 +12,3 @@
   - Initial login information:
     - Email: `admin@localhost`
     - Password: `admin`
-

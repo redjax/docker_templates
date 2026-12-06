@@ -186,8 +186,8 @@ if [ "${DROP_DB:-}" = "1" ]; then
   if [ "${KILL_CONNECTIONS:-}" = "1" ]; then
     echo "Killing active connections to ${PG_DB}"
     docker compose -f "$COMPOSE_FILE" -f "$POSTGRES_OVERLAY" exec -T -e PGPASSWORD="$PG_PASSWORD" db psql -U "$PG_USER" -d postgres -c "
-      SELECT pg_terminate_backend(pid) 
-      FROM pg_stat_activity 
+      SELECT pg_terminate_backend(pid)
+      FROM pg_stat_activity
       WHERE datname = '${PG_DB}' AND pid <> pg_backend_pid();
     " || true
   fi

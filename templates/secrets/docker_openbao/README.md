@@ -125,13 +125,13 @@ docker exec -it openbao bao token revoke <old-root-token>
 
   - You should see `Sealed: false`
 - Rotate the root token
-  
+
   ```shell
   docker compose exec -it openbao bao login
   ```
 
   - Create a new root token
-    
+
     ```shell
     docker compose exec -it openbao bao token create -policy=admin -orphan
     ```

@@ -1,4 +1,3 @@
 ${DOMAIN_NAME} {
     reverse_proxy localhost:${GOTIFY_PORT}
 }
-

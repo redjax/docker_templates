@@ -122,4 +122,3 @@ First, edit your `.env` file. At minimum, you need to set a value for `ANUBIS_SI
 Next, update your [Caddy config's](#serve-behind-caddy) `.env` file; set `OPENGIST_UPSTREAM=127.0.0.1:8923` (Anubis's port). When a request is made to your OpenGist instance, it hits Caddy, then Anubis, where a challenge must be passed to get to your site.
 
 Path filters in the `overlays/anubis.yml` control which requests are challenged. This allows for Git HTTPS and SSH traffic to continue working.
-

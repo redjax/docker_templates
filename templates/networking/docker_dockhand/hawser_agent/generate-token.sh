@@ -12,4 +12,3 @@ openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
 echo ""
 echo "Paste this value in the HAWSER_TOKEN env var"
 echo ""
-

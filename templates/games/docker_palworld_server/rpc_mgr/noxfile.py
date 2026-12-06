@@ -134,7 +134,7 @@ def run_linter(session: nox.Session, lint_paths: list[str] = DEFAULT_LINT_PATHS)
         if not Path("pyproject.toml").exists():
             log.warning(
                 """No ruff.toml file found. Make sure your pyproject.toml has a [tool.ruff] section!
-                    
+
 If your pyproject.toml does not have a [tool.ruff] section, ruff's defaults will be used.
 Double check imports in __init__.py files, ruff removes unused imports by default.
 """

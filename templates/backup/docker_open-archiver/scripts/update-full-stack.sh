@@ -44,4 +44,3 @@ if ! docker compose \
 fi
 
 echo "OpenArchiver updated"
-

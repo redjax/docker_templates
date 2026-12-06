@@ -119,4 +119,3 @@ else
   echo "[OK] Generated SSH keys at path ${KEY_PATH}/${KEY_NAME}.pub"
   exit 0
 fi
-

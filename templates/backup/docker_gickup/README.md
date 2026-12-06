@@ -98,7 +98,7 @@ You can place a [cron schedule](https://linuxhandbook.com/crontab/) at the top o
 cron: 0 * * * *
 
 source:
-  
+
   ...
 ```
 

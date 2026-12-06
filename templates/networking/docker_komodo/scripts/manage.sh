@@ -214,4 +214,3 @@ case "$OPERATION" in
     die "Unknown operation: $OPERATION"
     ;;
 esac
-

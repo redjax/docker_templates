@@ -16,7 +16,7 @@ networks:
     external: true
 
 services:
-  
+
   ...
 
   mariadb:

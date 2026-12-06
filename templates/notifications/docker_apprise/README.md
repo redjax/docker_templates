@@ -46,4 +46,3 @@ If your proxy supports bypassing auth on specific paths, add the following:
 
 - `status`
 - `api/*`
-

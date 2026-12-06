@@ -18,4 +18,3 @@ echo "$SECRET" > "$OUTPUT_FILE"
 
 echo ""
 echo "Secret saved to '$OUTPUT_FILE'"
-

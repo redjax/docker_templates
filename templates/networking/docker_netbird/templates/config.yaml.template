@@ -30,4 +30,3 @@ server:
   store:
     engine: "sqlite"
     encryptionKey: "${NETBIRD_STORE_ENCRYPTION_KEY}"
-

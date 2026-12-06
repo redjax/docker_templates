@@ -15,4 +15,3 @@ echo "Radicale users:"
 echo
 
 cut -d: -f1 "${USERS_FILE}"
-

@@ -143,22 +143,22 @@ When you pull the latest Gitlab image and run the update container, you might ge
 ```log
 gitlab-server  | Thank you for using GitLab Docker Image!
 gitlab-server  | Current version: gitlab-ce=18.9.1-ce.0
-gitlab-server  | 
+gitlab-server  |
 gitlab-server  | Configure GitLab for your system by editing /etc/gitlab/gitlab.rb file
 gitlab-server  | And restart this container to reload settings.
 gitlab-server  | To do it use docker exec:
-gitlab-server  | 
+gitlab-server  |
 gitlab-server  |   docker exec -it gitlab editor /etc/gitlab/gitlab.rb
 gitlab-server  |   docker restart gitlab
-gitlab-server  | 
+gitlab-server  |
 gitlab-server  | For a comprehensive list of configuration options please see the Omnibus GitLab readme
 gitlab-server  | https://gitlab.com/gitlab-org/omnibus-gitlab/blob/master/README.md
-gitlab-server  | 
+gitlab-server  |
 gitlab-server  | If this container fails to start due to permission problems try to fix it by executing:
-gitlab-server  | 
+gitlab-server  |
 gitlab-server  |   docker exec -it gitlab update-permissions
 gitlab-server  |   docker restart gitlab
-gitlab-server  | 
+gitlab-server  |
 gitlab-server  | Cleaning stale PIDs & sockets
 gitlab-server  | It seems you are upgrading from 18.3.1 to 18.9.1.
 gitlab-server  | It is required to upgrade to the latest 18.8.x version first before proceeding.

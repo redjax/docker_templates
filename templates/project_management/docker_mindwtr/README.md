@@ -14,4 +14,3 @@ This Compose stack is for the [Mindwtr Cloud component](https://docs.mindwtr.app
 - Run `docker compose up -d`
 
 There is no webUI, but you can check that the server is running by accessing `/health` or `/ready`. For example, if you're accessing the host internally on your LAN, check `http://192.168.1.100:8787/health`.
-

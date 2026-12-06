@@ -10,4 +10,3 @@ docker run --rm -d \
  -e NB_MANAGEMENT_URL=https://vpn.example.com \
  netbirdio/netbird:latest
 ```
-

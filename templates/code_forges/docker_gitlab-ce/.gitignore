@@ -13,4 +13,3 @@ config/traefik/*
 !*example*.*
 !*.*example*
 !*.*example*.*
-

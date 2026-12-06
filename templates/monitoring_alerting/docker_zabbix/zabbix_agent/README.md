@@ -32,7 +32,7 @@ In the Zabbix server UI, open `Alerts > Actions > Autoregistration actions` and 
   - When finished, click the `Add` button
 - Click the `Add` button to add another action
   - In the `Operation` dropdown, choose `Link template`
-  - Type the name of a template, i.e. 
+  - Type the name of a template, i.e.
 
 
 Now when you start the agent container, it should automatically register itself with Zabbix.

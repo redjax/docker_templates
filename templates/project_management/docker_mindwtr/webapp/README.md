@@ -12,4 +12,3 @@ This Compose stack hosts the [Mindwtr PWA](), a webapp that can connect to the c
 Make sure your Mindwtr Cloud's `.env` file has `MINDWTR_CLOUD_CORS_ORIGIN` set to the URL you access the PWA from, i.e. `https://tasks.example.com` or `http://192.168.1.100:5173`.
 
 In the webUI, navigate to Settings > Sync and choose "Self-hosted" for the sync backend. Use your Mindwtr Cloud's `MINDWTR_CLOUD_AUTH_TOKENS` value as the access token.
-

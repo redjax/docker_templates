@@ -30,7 +30,7 @@ Check the value of `HAPPYDOMAIN_SUBNET`. This error means the default subnet `17
 
 #### Fix: Use a different subnet (preferred)
 - Find an available subnet by running the following command; increment the second octet each time (the `xx` part in the command below), i.e. `29`, `30`, `31`, until you get no output (meaning that subnet is free):
-    
+
   ```shell
   docker network inspect $(docker network ls -q) --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}}{{end}}' | grep "xx"
   ```
@@ -41,7 +41,7 @@ Check the value of `HAPPYDOMAIN_SUBNET`. This error means the default subnet `17
 #### Fix: Find and remove the existing Docker network
 
 - Run this to figure out which network is using the `172.28.0.0` address:
-  
+
   ```shell
   docker network inspect $(docker network ls -q) --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}}{{end}}' | grep ".30"
   ```

@@ -10,4 +10,3 @@ if ! openssl rand -hex 32; then
   echo "[ERROR] Failed generating secret" >&2
   exit 1
 fi
-

@@ -84,9 +84,9 @@ This error means that port `:53` (DNS port) is already in use on the host and ca
 ```bash
 user@host$ sudo lsof -i ":53"
 COMMAND   PID            USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
-systemd-r 927 systemd-resolve   14u  IPv4  10065      0t0  UDP _localdnsstub:domain 
+systemd-r 927 systemd-resolve   14u  IPv4  10065      0t0  UDP _localdnsstub:domain
 systemd-r 927 systemd-resolve   15u  IPv4  10066      0t0  TCP _localdnsstub:domain (LISTEN)
-systemd-r 927 systemd-resolve   16u  IPv4  10067      0t0  UDP _localdnsproxy:domain 
+systemd-r 927 systemd-resolve   16u  IPv4  10067      0t0  UDP _localdnsproxy:domain
 systemd-r 927 systemd-resolve   17u  IPv4  10068      0t0  TCP _localdnsproxy:domain (LISTEN)
 ```
 
@@ -143,4 +143,4 @@ DNSStubListener=no
 - [Github: klutchell/unbound-docker](https://github.com/klutchell/unbound-docker)
 - [Blog: How to run AdGuard Home with Unbound (Docker)](https://deliberate.world/posts/docker-how-to-run-adguard-home-with-unbound/)
 - [Dev.to: How to use Unbound with AdGuard Home](https://dev.to/nullangst/how-to-use-unbound-with-adguard-home-1o5n)
-- 
+-
