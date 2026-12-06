@@ -27,7 +27,7 @@ services:
     volumes_from:
       - "game-server:ro"
     volumes:
-      - "${BACKUP_DIR:-./backups}:/archive"
+      - "${OFFEN_BACKUP_DIR:-./backups}:/archive"
       - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:
       game-server:
