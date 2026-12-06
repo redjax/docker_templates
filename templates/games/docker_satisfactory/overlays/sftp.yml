@@ -8,6 +8,8 @@ services:
   sftpgo:
     image: drakkan/sftpgo:${SFTPGO_CONTAINER_IMG_TAG:-latest}
     restart: unless-stopped
+    labels:
+      - docker-volume-backup.stop-during-backup=sftpgo
     ports:
       - ${SFTPGO_HTTP_PORT:-8080}:8080
       - ${SFTPGO_SSH_PORT:-2022}:2022
