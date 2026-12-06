@@ -101,6 +101,9 @@ env:
   # renovate: datasource=github-releases depName=koalaman/shellcheck
   SHELLCHECK_VERSION: "0.11.0"
 
+  # renovate: datasource=github-releases depName=docker/compose
+  COMPOSE_VERSION: "v5.8.0"
+
 defaults:
   run:
     shell: bash
@@ -172,7 +175,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Print Docker Compose
+      - name: Install pinned Docker Compose
+        run: |
+          mkdir -p "${HOME}/.docker/cli-plugins"
+
+          curl --fail --silent --show-error --location \
+            "https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-linux-x86_64" \
+            --output "${HOME}/.docker/cli-plugins/docker-compose"
+
+          chmod +x "${HOME}/.docker/cli-plugins/docker-compose"
+
+      - name: Print Docker Compose version
         run: docker compose version
 
       - name: Validate Docker Compose
@@ -230,7 +243,7 @@ jobs:
           chmod +x "${RUNNER_TEMP}/lint-bin/hadolint"
           echo "${RUNNER_TEMP}/lint-bin" >> "${GITHUB_PATH}"
 
-      - name: Print Hadolint Version
+      - name: Print Hadolint version
         run: hadolint --version
 
       - name: Lint Dockerfiles
@@ -287,7 +300,7 @@ jobs:
             --quiet \
             "ruff==${RUFF_VERSION}"
 
-      - name: Print Python and Ruff Versions
+      - name: Print Python and Ruff versions
         run: |
           python --version
           ruff --version
@@ -348,7 +361,6 @@ jobs:
             "${RUNNER_TEMP}/lint-bin/shellcheck"
 
           echo "${RUNNER_TEMP}/lint-bin" >> "${GITHUB_PATH}"
-          shellcheck --version
 
       - name: Print ShellCheck version
         run: shellcheck --version
