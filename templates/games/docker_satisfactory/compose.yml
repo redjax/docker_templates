@@ -20,6 +20,7 @@ services:
     mem_reservation: ${RAM_RESERVATION:-4G}
     cpu_count: ${CPU_COUNT:-4}
     logging: *logging
+    stop_grace_period: 2m
     ports:
       - "${SERVER_GAME_PORT:-7777}:7777/tcp"
       - "${SERVER_GAME_PORT:-7777}:7777/udp"
