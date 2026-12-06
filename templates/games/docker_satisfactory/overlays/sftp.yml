@@ -16,6 +16,8 @@ services:
       - ${SFTPGO_DATA_DIR:-sftpgo_data}:/srv/sftpgo
       - ${SFTPGO_HOME_DIR:-sftpgo_home}:/var/lib/sftpgo
       - ${SFTPGO_BACKUPS_DIR:-sftpgo_backups}:/srv/sftpgo/backups
+      ## Mount Satisfactory game data directory for SFTP access
+      - ${CONFIG_DIR:-game-data}:/srv/sftpgo/data/satisfactory:rw
       ## Mount a custom config file
       # - ${SFTPGO_CONFIG_FILE:-./config/sftpgo/sftpgo.json}:/var/lib/sftgo/.config/sftpgo/sftpgo.json
     environment:
