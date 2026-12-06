@@ -169,7 +169,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Check Docker Compose
+      - name: Print Docker Compose
         run: docker compose version
 
       - name: Validate Docker Compose
@@ -227,6 +227,9 @@ jobs:
           chmod +x "${RUNNER_TEMP}/lint-bin/hadolint"
           echo "${RUNNER_TEMP}/lint-bin" >> "${GITHUB_PATH}"
 
+      - name: Print Hadolint Version
+        run: hadolint --version
+
       - name: Lint Dockerfiles
         run: |
           output_file="$(mktemp)"
@@ -281,6 +284,11 @@ jobs:
             --quiet \
             "ruff==${RUFF_VERSION}"
 
+      - name: Print Python and Ruff Versions
+        run: |
+          python --version
+          ruff --version
+
       - name: Lint Python and check formatting
         run: |
           output_file="$(mktemp)"
@@ -329,6 +337,9 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq shellcheck
           fi
+
+      - name: Print ShellCheck version
+        run: shellcheck --version
 
       - name: Lint Bash
         run: |
