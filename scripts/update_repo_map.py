@@ -102,7 +102,7 @@ def save_categories_to_json(
 
     Path(json_file).parent.mkdir(parents=True, exist_ok=True)
     with open(json_file, "w", encoding="utf-8") as f:
-        f.write(json_data)
+        f.write(json_data + "\n")
     log.info(f"Saved JSON to: {json_file}")
 
 
@@ -189,7 +189,7 @@ def render_jinja_template(
     log.debug(f"Template context: {context}")
 
     log.info(f"Loading template: {template_dir}/{template_file}")
-    env = Environment(loader=FileSystemLoader(template_dir))
+    env = Environment(loader=FileSystemLoader(template_dir), keep_trailing_newline=True)
     template = env.get_template(template_file)
 
     log.debug("Rendering context into template")
