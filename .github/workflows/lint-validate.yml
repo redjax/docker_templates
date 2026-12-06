@@ -34,6 +34,12 @@ on:
         type: boolean
         default: true
 
+      lint_hygiene:
+        description: Run file hygiene checks (whitespace, EOF, TOML/JSON, executable bits).
+        required: false
+        type: boolean
+        default: true
+
       verbose:
         description: Print failed files and detailed tool output.
         required: false
@@ -72,6 +78,12 @@ on:
         type: boolean
         default: true
 
+      lint_hygiene:
+        description: Run file hygiene checks (whitespace, EOF, TOML/JSON, executable bits).
+        required: false
+        type: boolean
+        default: true
+
       verbose:
         description: Print failed files and detailed tool output.
         required: false
@@ -103,6 +115,9 @@ env:
 
   # renovate: datasource=github-releases depName=docker/compose
   COMPOSE_VERSION: "v5.8.0"
+
+  # renovate: datasource=pypi depName=prek
+  PREK_VERSION: "0.5.10"
 
 defaults:
   run:
@@ -396,3 +411,45 @@ jobs:
           path: output/lint-results/shellcheck.txt
           if-no-files-found: warn
           retention-days: 14
+
+  hygiene:
+    name: Files / prek hygiene checks
+    if: ${{ inputs.lint_hygiene }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install prek
+        run: |
+          python -m pip install \
+            --disable-pip-version-check \
+            --quiet \
+            "prek==${PREK_VERSION}"
+
+      - name: Print prek version
+        run: prek --version
+
+      - name: Run hygiene hooks (check only)
+        run: |
+          args=(--all-files --show-diff-on-failure --color=always)
+
+          if [[ "${VERBOSE_INPUT}" == true ]]; then
+            args+=(-v)
+          fi
+
+          prek run \
+            trailing-whitespace \
+            end-of-file-fixer \
+            check-toml \
+            check-json \
+            check-executables-have-shebangs \
+            check-shebang-scripts-are-executable \
+            "${args[@]}"
