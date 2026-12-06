@@ -54,4 +54,3 @@ docker compose -f compose.yml -f overlays/user-homes.yml up -d
 ```
 
 Now, each logged in user will have their own private directory, i.e. `smb://smbUsername@<server-ip-or-fqdn>/smbUsername`. That user can only see their home directory, and no other users can see it.
-

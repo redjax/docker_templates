@@ -14,4 +14,3 @@ ADMIN_PASSWORD=$ADMIN_PASSWORD
 EOF
 
 echo "Saved to joplin-passwords.env"
-

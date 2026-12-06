@@ -60,4 +60,3 @@ If your Vaultwarden instance supports SSO, you can also authenticate with `bw lo
 ## Links
 
 - [Lazywarden Setup Guide](https://www.lazywarden.com/Configuration/secrets)
-

@@ -180,4 +180,3 @@ Copy the [`renovate.logrotate` policy](./renovate.logrotate) to `/etc/logrotate.
 ```shell
 sudo cp renovate.logrotate /etc/logrotate.d/renovate
 ```
-

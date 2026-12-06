@@ -7,4 +7,3 @@ if ! command -v openssl >&/dev/null; then
 fi
 
 echo "HOMEBOX_API_KEY_PEPPER=$(openssl rand -hex 32)"
-

@@ -14,4 +14,3 @@ if ! docker compose exec -it nexus cat /nexus-data/admin.password; then
 fi
 
 echo ""
-

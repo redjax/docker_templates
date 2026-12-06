@@ -15,4 +15,3 @@ forward-zone:
   # forward-addr: <nextdns-anycast-addr>@853#<nextdns-configuration-or-profile-id>.dns1.nextdns.io
   # forward-addr: <nextdns-anycast-addr>@853#<nextdns-configuration-or-profile-id>.dns2.nextdns.io
   # forward-addr: 2a07:a8c0::@853#<nextdns-configuration-or-profile-id>.dns1.nextdns.io
-

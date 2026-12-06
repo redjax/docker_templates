@@ -21,4 +21,3 @@ docker cp uptime-kuma:/app/data/kuma.db ./kuma.db
 ```
 
 Then upload it in the Cairn webUI by opening Settings > Import.
-

@@ -198,4 +198,3 @@ if [[ "$FAILED" -ne 0 ]]; then
 fi
 
 echo "All backups completed successfully."
-

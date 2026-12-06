@@ -39,4 +39,3 @@ fi
 
 echo "Restore complete!"
 echo "You can now run: docker compose up -d"
-

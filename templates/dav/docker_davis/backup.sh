@@ -21,4 +21,3 @@ fi
 echo "Backup completed! Files saved in $BACKUP_DIR:"
 echo " - $(basename "$DATA_BACKUP")"
 [ -f "$CONFIG_BACKUP" ] && echo " - $(basename "$CONFIG_BACKUP")"
-
