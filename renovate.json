@@ -3,15 +3,17 @@
     "extends": [
         "github>redjax/PipelineTemplates//config/renovate/default"
     ],
-    "timezone": "America/New_York",
+    "timezone": "Etc/UTC",
     "dependencyDashboard": true,
     "dependencyDashboardApproval": true,
     "prConcurrentLimit": 3,
     "prHourlyLimit": 2,
+    "minimumReleaseAgeBehaviour": "timestamp-optional",
     "enabledManagers": [
         "docker-compose",
         "dockerfile",
         "github-actions",
+        "pre-commit",
         "pep621",
         "pip_requirements",
         "gomod",
@@ -41,12 +43,12 @@
     "customManagers": [
         {
             "customType": "regex",
-            "description": "Update annotated version variables in GitHub Actions workflows",
+            "description": "Update annotated version variables in CI workflows",
             "managerFilePatterns": [
-                "/^\\.github/workflows/.*\\.ya?ml$/"
+                "/^\\.(github|forgejo)/workflows/.*\\.ya?ml$/"
             ],
             "matchStrings": [
-                "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)[ \\t]*\\r?\\n[ \\t]*[A-Z_]+_VERSION:[ \\t]*\"(?<currentValue>[^\"]+)\""
+                "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?[ \\t]*\\r?\\n[ \\t]*[A-Z_]+_VERSION:[ \\t]*\"(?<currentValue>[^\"]+)\""
             ],
             "extractVersionTemplate": "^v?(?<version>.+)$"
         }
