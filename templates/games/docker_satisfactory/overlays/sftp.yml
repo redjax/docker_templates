@@ -7,7 +7,6 @@ volumes:
 services:
   sftpgo:
     image: drakkan/sftpgo:${SFTPGO_CONTAINER_IMG_TAG:-latest}
-    container_name: sftpgo
     restart: unless-stopped
     ports:
       - ${SFTPGO_HTTP_PORT:-8080}:8080
@@ -18,7 +17,7 @@ services:
       - ${SFTPGO_HOME_DIR:-sftpgo_home}:/var/lib/sftpgo
       - ${SFTPGO_BACKUPS_DIR:-sftpgo_backups}:/srv/sftpgo/backups
       ## Mount a custom config file
-      # - ${SFTPGO_CONFIG_FILE:-./config/sftpgo.json}:/var/lib/sftgo/.config/sftpgo/sftpgo.json
+      # - ${SFTPGO_CONFIG_FILE:-./config/sftpgo/sftpgo.json}:/var/lib/sftgo/.config/sftpgo/sftpgo.json
     environment:
       SFTPGO_LOG_LEVEL: ${SFTPGO_LOG_LEVEL:-info}
       SFTPGO_GRACE_TIME: ${SFTPGO_GRACE_TIME:-10}
