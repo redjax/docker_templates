@@ -15,6 +15,7 @@ services:
     image: "robtme/satisfactory-server:${SATISFACTORY_IMG_TAG:-latest}"
     restart: unless-stopped
     hostname: "satisfactory-server"
+    init: true
     mem_limit: ${RAM_LIMIT:-12G}
     mem_reservation: ${RAM_RESERVATION:-4G}
     cpu_count: ${CPU_COUNT:-4}
