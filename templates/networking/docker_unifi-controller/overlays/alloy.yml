@@ -37,4 +37,3 @@ services:
       - type: volume
         source: alloy_data
         target: /var/lib/alloy/data
-

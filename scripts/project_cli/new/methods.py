@@ -10,23 +10,21 @@ log = logging.getLogger(__name__)
 
 __all__ = ["new_docker_template"]
 
+
 def new_docker_template(
     template_path: str,
     template_category: t.Optional[str] = None,
     template_name: t.Optional[str] = None,
     template_shortname: t.Optional[str] = None,
     template_summary: t.Optional[str] = None,
-    template_description: t.Optional[str] = None
+    template_description: t.Optional[str] = None,
 ) -> None:
     log.info(
         "Answer the prompts to create a new page in docs/programming/docker/my_containers"
     )
 
-
     if not Path(template_path).exists():
-        log.warning(
-            f"Could not find cookiecutter template at path '{template_path}'."
-        )
+        log.warning(f"Could not find cookiecutter template at path '{template_path}'.")
 
     if template_category is None or template_category == "":
         log.warning("No template category detected, prompting for category")
@@ -42,7 +40,7 @@ def new_docker_template(
                 )
 
             break
-        
+
     CONTAINER_SECTION = f"{template_path}/{template_category}"
 
     if not Path(CONTAINER_SECTION).exists():
@@ -57,27 +55,29 @@ def new_docker_template(
             log.error(msg)
 
             raise exc
-        
+
         log.warning(f"Adding .category beacon file to '{CONTAINER_SECTION}'")
         try:
-            with open(f"{CONTAINER_SECTION}/.category", "w") as f:
+            with open(f"{CONTAINER_SECTION}/.category", "w"):  # as f:
                 pass
         except Exception as exc:
-            log.error(f"Failed to create .category beacon file at path '{CONTAINER_SECTION}/.category'. Details: {exc}")
+            log.error(
+                f"Failed to create .category beacon file at path '{CONTAINER_SECTION}/.category'. Details: {exc}"
+            )
             raise
 
     cookiecutter_context = {
         "template_name": template_name,
         "template_shortname": template_shortname,
         "template_summary": template_summary,
-        "template_description": template_description
+        "template_description": template_description,
     }
-    cookiecutter_context = {k: v for k, v in cookiecutter_context.items() if v is not None}
+    cookiecutter_context = {
+        k: v for k, v in cookiecutter_context.items() if v is not None
+    }
     log.debug(f"Cookiecutter context: {cookiecutter_context}")
 
-    log.info(
-        f"Rendering template [{template_path}] to [{CONTAINER_SECTION}]"
-    )
+    log.info(f"Rendering template [{template_path}] to [{CONTAINER_SECTION}]")
 
     try:
         cookiecutter(

@@ -66,6 +66,53 @@ parse_verbose_flag() {
   done
 }
 
+## Directories that are never linted when scanning a tree
+EXCLUDE_DIRS=(
+  .git
+  .venv
+  venv
+  node_modules
+  output
+  __pycache__
+  .tox
+  .mypy_cache
+  .ruff_cache
+  .cache
+)
+
+## find wrapper that prunes excluded directories
+find_files() {
+  local root="$1"
+  local pattern="$2"
+  local -a prune=()
+  local d
+
+  for d in "${EXCLUDE_DIRS[@]}"; do
+    prune+=(-name "${d}" -o)
+  done
+  unset 'prune[-1]'
+
+  find "${root}" -mindepth 1 \
+    \( -type d \( "${prune[@]}" \) -prune \) -o \
+    -type f -regextype posix-extended -regex "${pattern}" -print | sort
+}
+
+## Drops repo-relative paths that sit under an excluded directory
+filter_excluded() {
+  local -a parts=()
+  local d re
+
+  for d in "${EXCLUDE_DIRS[@]}"; do
+    parts+=("${d//./\\.}")
+  done
+
+  re="(^|/)($(
+    IFS='|'
+    echo "${parts[*]}"
+  ))/"
+  grep -Ev "${re}" || true
+}
+
 resolve_targets() {
   local pattern="$1"
   shift
@@ -79,15 +126,16 @@ resolve_targets() {
     local base_ref="$2"
 
     git diff --name-only --diff-filter=ACMR "${base_ref}"...HEAD |
+      filter_excluded |
       grep -E "${pattern}" |
       sed "s|^|${REPO_ROOT}/|" |
       sort -u
   elif [[ $# -eq 0 ]]; then
-    find "${REPO_ROOT}/templates" -type f -regextype posix-extended -regex "${pattern}" | sort
+    find_files "${REPO_ROOT}/templates" "${pattern}"
   elif [[ -f "$1" ]]; then
     printf '%s\n' "$1"
   elif [[ -d "$1" ]]; then
-    find "$1" -type f -regextype posix-extended -regex "${pattern}" | sort
+    find_files "$1" "${pattern}"
   else
     echo "error: path does not exist: $1" >&2
     exit 2

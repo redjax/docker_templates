@@ -22,8 +22,20 @@ on:
         type: boolean
         default: true
 
+      lint_python:
+        description: Run Ruff lint and formatting checks.
+        required: false
+        type: boolean
+        default: true
+
+      lint_bash:
+        description: Run ShellCheck.
+        required: false
+        type: boolean
+        default: true
+
       verbose:
-        description: Print detailed tool output.
+        description: Print failed files and detailed tool output.
         required: false
         type: boolean
         default: false
@@ -48,8 +60,20 @@ on:
         type: boolean
         default: true
 
+      lint_python:
+        description: Run Ruff lint and formatting checks.
+        required: false
+        type: boolean
+        default: true
+
+      lint_bash:
+        description: Run ShellCheck.
+        required: false
+        type: boolean
+        default: true
+
       verbose:
-        description: Print detailed tool output.
+        description: Print failed files and detailed tool output.
         required: false
         type: boolean
         default: false
@@ -57,76 +81,318 @@ on:
 permissions:
   contents: read
 
+env:
+  VERBOSE_INPUT: ${{ inputs.verbose }}
+
+  COMPOSE_VALIDATE_JOBS: "4"
+
+  # renovate: datasource=python-version depName=python versioning=python
+  PYTHON_VERSION: "3.14"
+
+  # renovate: datasource=pypi depName=yamllint
+  YAMLLINT_VERSION: "1.35.1"
+
+  # renovate: datasource=github-releases depName=hadolint/hadolint
+  HADOLINT_VERSION: "2.15.1"
+
+  # renovate: datasource=pypi depName=ruff
+  RUFF_VERSION: "0.17.1"
+
+  # renovate: datasource=github-releases depName=koalaman/shellcheck
+  SHELLCHECK_VERSION: "0.11.0"
+
+  # renovate: datasource=github-releases depName=docker/compose
+  COMPOSE_VERSION: "v5.8.0"
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  lint:
-    name: Run selected checks
+  yaml:
+    name: YAML / yamllint
+    if: ${{ inputs.lint_yaml }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-
-    env:
-      LINT_YAML: ${{ inputs.lint_yaml }}
-      LINT_COMPOSE: ${{ inputs.lint_compose }}
-      LINT_DOCKERFILES: ${{ inputs.lint_dockerfiles }}
-      VERBOSE_INPUT: ${{ inputs.verbose }}
-      COMPOSE_VALIDATE_JOBS: "4"
-      # renovate: datasource=pypi depName=yamllint
-      YAMLLINT_VERSION: "1.35.1"
-      # renovate: datasource=github-releases depName=hadolint/hadolint
-      HADOLINT_VERSION: "2.12.0"
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Python
-        if: ${{ inputs.lint_yaml }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install yamllint
-        if: ${{ inputs.lint_yaml }}
-        shell: bash
         run: |
-          python -m pip install "yamllint==${YAMLLINT_VERSION}"
-          yamllint --version
+          python -m pip install \
+            --disable-pip-version-check \
+            --quiet \
+            "yamllint==${YAMLLINT_VERSION}"
+
+      - name: Lint YAML
+        run: |
+          output_file="$(mktemp)"
+          trap 'rm -f -- "${output_file}"' EXIT
+
+          status=0
+          bash ./scripts/lint/lint-yaml.sh \
+            >"${output_file}" 2>&1 || status=$?
+
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
+            cat "${output_file}"
+          else
+            awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
+              "${output_file}"
+
+            if ! grep -Eq '^Files with failures: [0-9]+$' "${output_file}"; then
+              cat "${output_file}"
+              exit 2
+            fi
+          fi
+
+          exit "${status}"
+
+      - name: Upload YAML reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-yaml-reports
+          path: |
+            output/lint-results/yamllint.txt
+            output/lint-results/yamllint-detailed.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  compose:
+    name: Docker Compose / config validation
+    if: ${{ inputs.lint_compose }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pinned Docker Compose
+        run: |
+          mkdir -p "${HOME}/.docker/cli-plugins"
+
+          curl --fail --silent --show-error --location \
+            "https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-linux-x86_64" \
+            --output "${HOME}/.docker/cli-plugins/docker-compose"
+
+          chmod +x "${HOME}/.docker/cli-plugins/docker-compose"
+
+      - name: Print Docker Compose version
+        run: docker compose version
+
+      - name: Validate Docker Compose
+        run: |
+          output_file="$(mktemp)"
+          trap 'rm -f -- "${output_file}"' EXIT
+
+          status=0
+          bash ./scripts/lint/validate-compose.sh \
+            >"${output_file}" 2>&1 || status=$?
+
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
+            cat "${output_file}"
+          else
+            awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
+              "${output_file}"
+
+            if ! grep -Eq '^Files with failures: [0-9]+$' "${output_file}"; then
+              cat "${output_file}"
+              exit 2
+            fi
+          fi
+
+          exit "${status}"
+
+      - name: Upload Docker Compose reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-compose-reports
+          path: |
+            output/lint-results/compose-config.txt
+            output/lint-results/compose-config-detailed.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  dockerfiles:
+    name: Dockerfiles / hadolint
+    if: ${{ inputs.lint_dockerfiles }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
       - name: Install hadolint
-        if: ${{ inputs.lint_dockerfiles }}
-        shell: bash
         run: |
           mkdir -p "${RUNNER_TEMP}/lint-bin"
 
           curl --fail --silent --show-error --location \
-            "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-Linux-x86_64" \
+            "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64" \
             --output "${RUNNER_TEMP}/lint-bin/hadolint"
 
           chmod +x "${RUNNER_TEMP}/lint-bin/hadolint"
           echo "${RUNNER_TEMP}/lint-bin" >> "${GITHUB_PATH}"
 
-          "${RUNNER_TEMP}/lint-bin/hadolint" --version
+      - name: Print Hadolint version
+        run: hadolint --version
 
-      - name: Check Docker Compose
-        if: ${{ inputs.lint_compose }}
-        shell: bash
-        run: docker compose version
-
-      - name: Run linters and validators
-        shell: bash
+      - name: Lint Dockerfiles
         run: |
-          args=()
+          output_file="$(mktemp)"
+          trap 'rm -f -- "${output_file}"' EXIT
 
-          if [[ "${VERBOSE_INPUT}" == true ]]; then
-            args+=(--verbose)
+          status=0
+          bash ./scripts/lint/lint-dockerfiles.sh \
+            >"${output_file}" 2>&1 || status=$?
+
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
+            cat "${output_file}"
+          else
+            awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
+              "${output_file}"
+
+            if ! grep -Eq '^Files with failures: [0-9]+$' "${output_file}"; then
+              cat "${output_file}"
+              exit 2
+            fi
           fi
 
-          ./scripts/lint/run-all.sh "${args[@]}"
+          exit "${status}"
 
-      - name: Upload lint and validation reports
+      - name: Upload Dockerfile report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: lint-validation-reports
-          path: output/lint-results/
+          name: lint-dockerfiles-reports
+          path: output/lint-results/hadolint.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  python:
+    name: Python / Ruff
+    if: ${{ inputs.lint_python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Ruff
+        run: |
+          python -m pip install \
+            --disable-pip-version-check \
+            --quiet \
+            "ruff==${RUFF_VERSION}"
+
+      - name: Print Python and Ruff versions
+        run: |
+          python --version
+          ruff --version
+
+      - name: Lint Python and check formatting
+        run: |
+          output_file="$(mktemp)"
+          trap 'rm -f -- "${output_file}"' EXIT
+
+          status=0
+          bash ./scripts/lint/lint-python.sh \
+            >"${output_file}" 2>&1 || status=$?
+
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
+            cat "${output_file}"
+          else
+            awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
+              "${output_file}"
+
+            if ! grep -Eq '^Files with failures: [0-9]+$' "${output_file}"; then
+              cat "${output_file}"
+              exit 2
+            fi
+          fi
+
+          exit "${status}"
+
+      - name: Upload Python report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-python-reports
+          path: output/lint-results/ruff.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  bash:
+    name: Bash / ShellCheck
+    if: ${{ inputs.lint_bash }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          mkdir -p "${RUNNER_TEMP}/lint-bin"
+
+          curl --fail --silent --show-error --location \
+            "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" \
+            --output "${RUNNER_TEMP}/shellcheck.tar.xz"
+
+          tar -xJf "${RUNNER_TEMP}/shellcheck.tar.xz" -C "${RUNNER_TEMP}"
+          install -m 0755 \
+            "${RUNNER_TEMP}/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" \
+            "${RUNNER_TEMP}/lint-bin/shellcheck"
+
+          echo "${RUNNER_TEMP}/lint-bin" >> "${GITHUB_PATH}"
+
+      - name: Print ShellCheck version
+        run: shellcheck --version
+
+      - name: Lint Bash
+        run: |
+          output_file="$(mktemp)"
+          trap 'rm -f -- "${output_file}"' EXIT
+
+          status=0
+          bash ./scripts/lint/lint-bash.sh \
+            >"${output_file}" 2>&1 || status=$?
+
+          if [[ "${VERBOSE_INPUT}" == true ]] || ((status != 0)); then
+            cat "${output_file}"
+          else
+            awk '/^Files checked: [0-9]+$/ || /^Files with failures: [0-9]+$/' \
+              "${output_file}"
+
+            if ! grep -Eq '^Files with failures: [0-9]+$' "${output_file}"; then
+              cat "${output_file}"
+              exit 2
+            fi
+          fi
+
+          exit "${status}"
+
+      - name: Upload Bash report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-bash-reports
+          path: output/lint-results/shellcheck.txt
           if-no-files-found: warn
           retention-days: 14

@@ -1,11 +1,12 @@
-from pathlib import Path
-import typing as t
-import os
-import shutil
-from datetime import datetime
-import argparse
+from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass, field
+from datetime import datetime
+import os
+from pathlib import Path
+import shutil
+import typing as t
 
 BACKUP_DIR: Path = Path("./backup")
 PAPERLESS_EXPORT_BACKUP_DIR: Path = BACKUP_DIR / "paperless" / "exports"
@@ -171,9 +172,7 @@ def clean_dir(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Clean old Paperless export backups."
-    )
+    parser = argparse.ArgumentParser(description="Clean old Paperless export backups.")
 
     parser.add_argument(
         "--dry-run",
@@ -223,4 +222,3 @@ if __name__ == "__main__":
         keep_backups=args.keep,
         backup_dir=args.backup_dir,
     )
-

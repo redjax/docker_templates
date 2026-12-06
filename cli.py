@@ -1,6 +1,8 @@
-import sys
-from pathlib import Path
+from __future__ import annotations
+
 import logging
+from pathlib import Path
+import sys
 
 log = logging.getLogger(__name__)
 

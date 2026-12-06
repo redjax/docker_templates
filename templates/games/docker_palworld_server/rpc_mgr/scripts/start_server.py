@@ -1,9 +1,15 @@
-from rpc_mgr.core import setup
-from rpc_mgr.client import PalworldRPCController
+from __future__ import annotations
 
 from loguru import logger as log
+from rpc_mgr.client import PalworldRPCController
+from rpc_mgr.core import setup
 
 if __name__ == "__main__":
-    setup.setup_logging(log_level="DEBUG", colorize=True, add_error_file_logger=True, add_file_logger=True)
+    setup.setup_logging(
+        log_level="DEBUG",
+        colorize=True,
+        add_error_file_logger=True,
+        add_file_logger=True,
+    )
     server_mgr = PalworldRPCController(container_name="palworld-server")
     server_mgr.start_server()

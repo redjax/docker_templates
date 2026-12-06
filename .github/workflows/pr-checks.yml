@@ -7,6 +7,17 @@ on:
       - main
     paths:
       - "templates/**"
+      - "scripts/**"
+      - "**/*.py"
+      - "**/*.pyi"
+      - ".github/workflows/**"
+      - ".yamllint"
+      - ".yamllint.yml"
+      - ".yamllint.yaml"
+      - ".hadolint.yaml"
+      - ".hadolint.yml"
+      - ".shellcheckrc"
+      - "ruff.toml"
     types:
       - opened
       - synchronize
@@ -25,7 +36,9 @@ jobs:
     name: Lint and validate
     uses: ./.github/workflows/lint-validate.yml
     with:
-      lint_yaml: false
-      lint_compose: false
-      lint_dockerfiles: false
+      lint_yaml: true
+      lint_compose: true
+      lint_dockerfiles: true
+      lint_python: true
+      lint_bash: true
       verbose: true

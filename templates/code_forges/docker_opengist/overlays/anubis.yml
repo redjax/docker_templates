@@ -84,4 +84,3 @@ services:
         condition: service_started
       anubis-init:
         condition: service_completed_successfully
-
