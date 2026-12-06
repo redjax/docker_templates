@@ -12,7 +12,7 @@ services:
     image: offen/docker-volume-backup:${OFFEN_BACKUP_IMG_TAG:-v2}
     restart: unless-stopped
     environment:
-      TZ: "${OFFEN_BACKUP_TZ:-Etc/UTC}"
+      TZ: "${TZ:-Etc/UTC}"
       BACKUP_CRON_EXPRESSION: "${OFFEN_BACKUP_CRON:-0 3 * * *}"
       BACKUP_SOURCES: "/config"
       BACKUP_COMPRESSION: "zst"
