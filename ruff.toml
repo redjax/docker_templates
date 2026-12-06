@@ -13,6 +13,8 @@ lint.select = [
     "I", ## isort
 ]
 
+lint.extend-select = ["I"]
+
 ## Ignore specific checks.
 #  Comment lines in list below to "un-ignore."
 #  This is counterintuitive, but commenting a
