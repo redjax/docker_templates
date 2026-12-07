@@ -16,4 +16,3 @@ if ! "${cmd[@]}"; then
   echo "[ERROR] Failed starting Garage + webUI" >&2
   exit 1
 fi
-

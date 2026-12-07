@@ -30,4 +30,3 @@ sudo chmod -R 755 ./data
 ```
 
 Then, set `GARAGE_DATA_DIR=./data`.
-
