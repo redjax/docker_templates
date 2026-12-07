@@ -114,7 +114,7 @@
         ]
     },
     {
-        "count": 7,
+        "count": 8,
         "name": "storage",
         "path": "templates/storage",
         "sub_categories": [],
@@ -138,6 +138,10 @@
             {
                 "name": "docker_copyparty",
                 "path": "templates/storage/docker_copyparty"
+            },
+            {
+                "name": "docker_oxicloud",
+                "path": "templates/storage/docker_oxicloud"
             },
             {
                 "name": "docker_minio",
@@ -287,7 +291,7 @@
         ]
     },
     {
-        "count": 11,
+        "count": 12,
         "name": "documents",
         "path": "templates/documents",
         "sub_categories": [],
@@ -299,6 +303,10 @@
             {
                 "name": "docker_kiwix_server",
                 "path": "templates/documents/docker_kiwix_server"
+            },
+            {
+                "name": "docker_collabora",
+                "path": "templates/documents/docker_collabora"
             },
             {
                 "name": "docker_bentopdf",
@@ -455,7 +463,7 @@
         ]
     },
     {
-        "count": 18,
+        "count": 19,
         "name": "monitoring_alerting",
         "path": "templates/monitoring_alerting",
         "sub_categories": [
@@ -488,6 +496,10 @@
             {
                 "name": "docker_graylog",
                 "path": "templates/monitoring_alerting/docker_graylog"
+            },
+            {
+                "name": "docker_wud",
+                "path": "templates/monitoring_alerting/docker_wud"
             },
             {
                 "name": "docker_zabbix",
