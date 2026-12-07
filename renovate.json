@@ -4,7 +4,9 @@
         "github>redjax/PipelineTemplates//config/renovate/default"
     ],
     "timezone": "Etc/UTC",
-    "dependencyDashboard": true,
+    "dependencyDashboard": {
+        "enabled": true
+    },
     "dependencyDashboardApproval": true,
     "prConcurrentLimit": 3,
     "prHourlyLimit": 2,
