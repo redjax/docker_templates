@@ -171,7 +171,7 @@ jobs:
 
       - name: Upload YAML reports
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-yaml-reports
           path: |
@@ -228,7 +228,7 @@ jobs:
 
       - name: Upload Docker Compose reports
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-compose-reports
           path: |
@@ -286,7 +286,7 @@ jobs:
 
       - name: Upload Dockerfile report
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-dockerfiles-reports
           path: output/lint-results/hadolint.txt
@@ -345,7 +345,7 @@ jobs:
 
       - name: Upload Python report
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-python-reports
           path: output/lint-results/ruff.txt
@@ -405,7 +405,7 @@ jobs:
 
       - name: Upload Bash report
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-bash-reports
           path: output/lint-results/shellcheck.txt
