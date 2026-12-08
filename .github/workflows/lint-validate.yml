@@ -127,7 +127,7 @@ jobs:
   yaml:
     name: YAML / yamllint
     if: ${{ inputs.lint_yaml }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
@@ -183,7 +183,7 @@ jobs:
   compose:
     name: Docker Compose / config validation
     if: ${{ inputs.lint_compose }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
@@ -240,7 +240,7 @@ jobs:
   dockerfiles:
     name: Dockerfiles / hadolint
     if: ${{ inputs.lint_dockerfiles }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
@@ -296,7 +296,7 @@ jobs:
   python:
     name: Python / Ruff
     if: ${{ inputs.lint_python }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
@@ -355,7 +355,7 @@ jobs:
   bash:
     name: Bash / ShellCheck
     if: ${{ inputs.lint_bash }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
@@ -415,7 +415,7 @@ jobs:
   hygiene:
     name: Files / prek hygiene checks
     if: ${{ inputs.lint_hygiene }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
