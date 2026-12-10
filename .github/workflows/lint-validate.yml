@@ -117,7 +117,7 @@ env:
   COMPOSE_VERSION: "5.8.0"
 
   # renovate: datasource=pypi depName=prek
-  PREK_VERSION: "0.5.10"
+  PREK_VERSION: "0.6.1"
 
 defaults:
   run:
