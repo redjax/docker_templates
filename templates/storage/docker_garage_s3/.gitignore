@@ -1,0 +1,6 @@
+config/garage/*.toml
+
+!config/
+!config/garage/
+!*example*.*
+!*.*example*
