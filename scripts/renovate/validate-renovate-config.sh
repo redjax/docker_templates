@@ -7,7 +7,7 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 # renovate: datasource=docker depName=renovate/renovate
-RENOVATE_VERSION="${RENOVATE_VERSION:-43.244.3}"
+RENOVATE_VERSION="${RENOVATE_VERSION:-45.19.2}"
 RENOVATE_CONFIG="renovate.json"
 
 usage() {
