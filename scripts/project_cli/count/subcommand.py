@@ -107,7 +107,7 @@ def save_count_to_file(templates: list[dict[str, t.Union[str, Path]]], count_fil
 
     try:
         with open(count_file, "w") as f:
-            f.write(str(count))
+            f.write(f"{count}\n")
             log.info(f"Templates count saved to '{count_file}'.")
 
         return True
