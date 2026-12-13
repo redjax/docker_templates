@@ -51,7 +51,7 @@ jobs:
       - name: Commit and create PR if there are changes
         id: create_pr
         if: steps.changes.outputs.changes == 'true'
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v8
         with:
           ## PAT (not GITHUB_TOKEN) so the PR triggers required checks
           token: ${{ secrets.PR_BOT_TOKEN }}
