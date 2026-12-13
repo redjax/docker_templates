@@ -43,14 +43,13 @@
         },
         {
             "description": "Automerge patch releases in the 0.0.x series",
-            "matchCurrentVersion": "/^v?0\\.0\\.\\d+$/",
-            "matchNewVersion": "/^v?0\\.0\\.\\d+$/",
+            "matchCurrentValue": "/^v?0\\.0\\.\\d+$/",
+            "matchNewValue": "/^v?0\\.0\\.\\d+$/",
             "matchUpdateTypes": [
                 "patch"
             ],
             "automerge": true,
-            "automergeType": "pr",
-            "platformAutomerge": true
+            "automergeType": "pr"
         }
     ],
     "customManagers": [
