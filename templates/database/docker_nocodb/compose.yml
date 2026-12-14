@@ -27,7 +27,7 @@ services:
       - ${NOCODB_DATA_DIR:-nocodb_data}:/usr/app/data
 
   root_db:
-    image: postgres:17
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_DB: root_db
