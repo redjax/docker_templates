@@ -4,7 +4,7 @@ networks:
 
 services:
   prefect:
-    image: prefecthq/prefect:2-python3.11
+    image: prefecthq/prefect:3-python3.11
     restart: unless-stopped
     container_name: prefect-server
     env_file: .env
