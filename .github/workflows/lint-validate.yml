@@ -105,7 +105,7 @@ env:
   YAMLLINT_VERSION: "1.38.0"
 
   # renovate: datasource=github-releases depName=hadolint/hadolint
-  HADOLINT_VERSION: "2.15.1"
+  HADOLINT_VERSION: "2.16.1"
 
   # renovate: datasource=pypi depName=ruff
   RUFF_VERSION: "0.17.7"
