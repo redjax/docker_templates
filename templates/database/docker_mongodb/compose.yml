@@ -7,7 +7,7 @@ services:
 
   mongodb-test:
     container_name: mongodb-test
-    image: mongo:4.4
+    image: mongo:8.2
     restart: unless-stopped
     # environment:
     #   MONGO_INITDB_ROOT_USERNAME: root
