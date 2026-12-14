@@ -99,7 +99,7 @@ env:
   COMPOSE_VALIDATE_JOBS: "4"
 
   # renovate: datasource=python-version depName=python versioning=python
-  PYTHON_VERSION: "3.14"
+  PYTHON_VERSION: "3.15"
 
   # renovate: datasource=pypi depName=yamllint
   YAMLLINT_VERSION: "1.35.1"
