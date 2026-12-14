@@ -110,7 +110,7 @@ services:
       - restserver
 
   db:
-    image: postgres:14.1
+    image: postgres:14.25
     container_name: docspell-db
     restart: unless-stopped
     volumes:
