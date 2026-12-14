@@ -27,7 +27,7 @@ services:
       - .env
 
   vikunja:
-    image: vikunja/vikunja
+    image: vikunja/vikunja:${VIKUNJA_IMG_TAG:-latest}
     container_name: vikunja
     restart: unless-stopped
     user: "1000:1000"
