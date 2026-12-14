@@ -193,7 +193,11 @@ if [ "${DROP_DB:-}" = "1" ]; then
   fi
 
   ## Connect to 'postgres' database to drop the target database
-  if ! docker compose -f "$COMPOSE_FILE" -f "$POSTGRES_OVERLAY" exec -T -e PGPASSWORD="$PG_PASSWORD" db psql -U "$PG_USER" -d postgres -c "DROP DATABASE IF EXISTS ${PG_DB};" 2>&1 | tee /dev/stderr | grep -q "cannot drop"; then
+  if ! grep -q "cannot drop" < <(
+    docker compose -f "$COMPOSE_FILE" -f "$POSTGRES_OVERLAY" exec -T \
+      -e PGPASSWORD="$PG_PASSWORD" db psql -U "$PG_USER" -d postgres \
+      -c "DROP DATABASE IF EXISTS ${PG_DB};" 2>&1 | tee /dev/stderr
+  ); then
     : ## Success or already dropped
   elif [ "${KILL_CONNECTIONS:-}" != "1" ]; then
     handle_db_access_error
@@ -204,10 +208,30 @@ fi
 
 ## Restore database from backup
 echo "Restoring database"
-if ! $DECOMPRESS "$BACKUP_FILE" | docker compose -f "$COMPOSE_FILE" -f "$POSTGRES_OVERLAY" exec -T -e PGPASSWORD="$PG_PASSWORD" db psql -U "$PG_USER" "$PG_DB" 2>&1 | tee /dev/stderr | grep -q "database is being accessed"; then
-  : ## Success
-else
-  handle_db_access_error
+
+RESTORE_ERROR_FILE=$(mktemp)
+trap 'rm -f "$RESTORE_ERROR_FILE"' EXIT
+
+if ! {
+  set +e
+  $DECOMPRESS "$BACKUP_FILE" |
+    docker compose -f "$COMPOSE_FILE" -f "$POSTGRES_OVERLAY" exec -T \
+      -e PGPASSWORD="$PG_PASSWORD" db psql -v ON_ERROR_STOP=1 \
+      -U "$PG_USER" "$PG_DB" 2>&1 |
+    tee /dev/stderr >"$RESTORE_ERROR_FILE"
+  restore_status=("${PIPESTATUS[@]}")
+  set -e
+
+  if ((restore_status[0] != 0 || restore_status[1] != 0 || restore_status[2] != 0)); then
+    exit 1
+  fi
+}; then
+  if grep -q "database is being accessed" "$RESTORE_ERROR_FILE"; then
+    handle_db_access_error
+  fi
+
+  echo "[ERROR] Database restore failed." >&2
+  exit 1
 fi
 
 if [[ "${RESTART_CONTAINERS:-}" == "1" ]]; then
