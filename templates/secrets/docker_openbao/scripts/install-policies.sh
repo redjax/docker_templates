@@ -33,7 +33,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if ! docker compose ps --services | grep -q "^${CONTAINER_NAME}$"; then
+if ! grep -q "^${CONTAINER_NAME}$" < <(docker compose ps --services); then
   echo "[ERROR] Container '${CONTAINER_NAME}' is not running"
   exit 1
 fi

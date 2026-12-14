@@ -79,7 +79,7 @@ echo ""
 function stop_service() {
   local svc=$1
 
-  if systemctl list-units --type=service | grep -q "$svc"; then
+  if grep -q "$svc" < <(systemctl list-units --type=service); then
     echo "[-] Stopping service: $svc"
 
     sudo systemctl stop "$svc" || true

@@ -4,7 +4,7 @@ set -euo pipefail
 CONTAINER_NAME="openbao"
 
 function check_container() {
-  if ! docker compose ps --services | grep -q "^${CONTAINER_NAME}$"; then
+  if ! grep -q "^${CONTAINER_NAME}$" < <(docker compose ps --services); then
     echo "[ERROR] container '${CONTAINER_NAME}' is not running." >&2
     exit 1
   fi

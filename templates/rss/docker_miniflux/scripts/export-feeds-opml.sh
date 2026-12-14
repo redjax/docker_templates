@@ -123,7 +123,7 @@ if [[ "${HTTP_CODE}" != "200" ]]; then
   exit 1
 fi
 
-if ! head -n 5 "${TMPFILE}" | grep -qiE '<(opml|\?xml)'; then
+if ! grep -qiE '<(opml|\?xml)' < <(head -n 5 "${TMPFILE}"); then
   err "Downloaded file does not appear to be OPML/XML"
   exit 1
 fi
