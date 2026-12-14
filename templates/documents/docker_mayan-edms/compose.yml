@@ -189,7 +189,7 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--entrypoints.web.address=:80"
-    image: "traefik:v2.4"
+    image: "traefik:v3.6"
     ports:
       - "80:80"
       - "8080:8080"
