@@ -33,7 +33,7 @@ services:
       - bookstack_db
 
   bookstack_db:
-    image: mariadb:11
+    image: mariadb:13
     restart: unless-stopped
     environment:
       PUID: ${PUID:-1000}
