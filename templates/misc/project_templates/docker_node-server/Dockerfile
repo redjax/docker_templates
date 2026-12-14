@@ -1,4 +1,4 @@
-FROM node:16-alpine as base
+FROM node:26-alpine as base
 # FROM node:16-bullseye as base
 # FROM node:16 as base
 
