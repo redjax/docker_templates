@@ -41,7 +41,7 @@ networks:
 
 services:
   broker:
-    image: redis:6.0
+    image: redis:6.2
     container_name: paperless-redis
     restart: unless-stopped
     networks:
