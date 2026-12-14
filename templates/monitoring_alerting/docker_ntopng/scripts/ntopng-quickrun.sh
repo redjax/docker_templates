@@ -84,7 +84,7 @@ done
 
 # Remove old containers if exist
 for old_container in "$CONTAINER_NAME" "$REDIS_NAME"; do
-  if docker ps -a --format '{{.Names}}' | grep -q "^${old_container}$"; then
+  if grep -q "^${old_container}$" < <(docker ps -a --format '{{.Names}}'); then
     echo "[+] Removing existing container: $old_container"
     docker rm -f "$old_container"
   fi
