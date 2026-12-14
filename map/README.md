@@ -124,7 +124,6 @@ Map of the repository's template categories. This page is automatically rendered
   - [docker_mayan-edms](../templates/documents/docker_mayan-edms)
   - [docker_obsidian_web](../templates/documents/docker_obsidian_web)
   - [docker_paperless-ngx](../templates/documents/docker_paperless-ngx)
-  - [docker_paperless-ng](../templates/documents/docker_paperless-ng)
   - [docker_stirlingpdf](../templates/documents/docker_stirlingpdf)
 - [file_transfer](../templates/file_transfer)
   - [docker_samba](../templates/file_transfer/docker_samba)
