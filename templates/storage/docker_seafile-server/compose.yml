@@ -9,7 +9,7 @@ networks:
 
 services:
   seafile-db:
-    image: ${SEAFILE_DB_IMAGE:-mariadb:10.1}
+    image: ${SEAFILE_DB_IMAGE:-mariadb:10.11}
     container_name: ${SEAFILE_DB_NAME:-seafile-db}
     restart: ${SEAFILE_DB_RESTART:-unless-stopped}
     environment:
