@@ -42,14 +42,17 @@
             "pinDigests": false
         },
         {
-            "description": "Automerge patch releases in the 0.0.x series",
-            "matchCurrentValue": "/^v?0\\.0\\.\\d+$/",
-            "matchNewValue": "/^v?0\\.0\\.\\d+$/",
-            "matchUpdateTypes": [
-                "patch"
-            ],
-            "automerge": true,
-            "automergeType": "pr"
+            "packageRules": [
+                {
+                    "description": "Automerge minor and patch updates",
+                    "matchUpdateTypes": [
+                        "minor",
+                        "patch"
+                    ],
+                    "automerge": true,
+                    "automergeType": "pr"
+                }
+            ]
         }
     ],
     "customManagers": [
