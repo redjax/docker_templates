@@ -291,7 +291,7 @@
         ]
     },
     {
-        "count": 12,
+        "count": 11,
         "name": "documents",
         "path": "templates/documents",
         "sub_categories": [],
@@ -331,10 +331,6 @@
             {
                 "name": "docker_paperless-ngx",
                 "path": "templates/documents/docker_paperless-ngx"
-            },
-            {
-                "name": "docker_paperless-ng",
-                "path": "templates/documents/docker_paperless-ng"
             },
             {
                 "name": "docker_stirlingpdf",
