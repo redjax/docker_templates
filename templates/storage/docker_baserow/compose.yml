@@ -6,7 +6,7 @@ volumes:
 services:
 
   baserow:
-    image: baserow/baserow:3.0.0
+    image: baserow/baserow:3.0.1
     container_name: baserow
     restart: unless-stopped
     environment:
