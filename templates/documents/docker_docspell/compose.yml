@@ -40,7 +40,7 @@ services:
       - solr
 
   solr:
-    image: solr:8
+    image: solr:10
     container_name: docspell-solr
     restart: unless-stopped
     volumes:
