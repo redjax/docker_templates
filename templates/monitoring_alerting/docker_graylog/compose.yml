@@ -41,7 +41,7 @@ services:
           - elasticsearch
 
   graylog:
-    image: graylog/graylog:5.2
+    image: graylog/graylog:7.2
     container_name: graylog
     restart: unless-stopped
     # user: "${PUID:-1000}:${PGID:-1000}"
@@ -56,9 +56,9 @@ services:
       - mongodb
       - elasticsearch
     ports:
-      - "${GRAYLOG_WEBUI_PORT:-9000}:9000"  # WebUI
-      - "${GRAYLOG_GELF_PORT:-12201}:12201/udp"  # GELF input for logs
-      - "${GRAYLOG_SYSLOG_PORT:-514}:514/udp"  # Syslog input
+      - "${GRAYLOG_WEBUI_PORT:-9000}:9000" # WebUI
+      - "${GRAYLOG_GELF_PORT:-12201}:12201/udp" # GELF input for logs
+      - "${GRAYLOG_SYSLOG_PORT:-514}:514/udp" # Syslog input
     volumes:
       - ${GRAYLOG_DATA_DIR:-graylog_data}:/usr/share/graylog/data
     networks:
