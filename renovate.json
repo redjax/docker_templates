@@ -42,17 +42,13 @@
             "pinDigests": false
         },
         {
-            "packageRules": [
-                {
-                    "description": "Automerge minor and patch updates",
-                    "matchUpdateTypes": [
-                        "minor",
-                        "patch"
-                    ],
-                    "automerge": true,
-                    "automergeType": "pr"
-                }
-            ]
+            "description": "Automerge minor and patch updates",
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ],
+            "automerge": true,
+            "automergeType": "pr"
         }
     ],
     "customManagers": [
