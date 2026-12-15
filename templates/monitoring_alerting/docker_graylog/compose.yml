@@ -21,7 +21,7 @@ services:
           - mongo
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.10.2
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.29
     container_name: graylog-elasticsearch
     restart: unless-stopped
     environment:
