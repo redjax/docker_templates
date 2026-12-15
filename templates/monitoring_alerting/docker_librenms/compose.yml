@@ -7,7 +7,7 @@ volumes:
 
 services:
   db:
-    image: mariadb:10
+    image: mariadb:13
     container_name: librenms_db
     restart: unless-stopped
     command:

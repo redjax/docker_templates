@@ -86,7 +86,7 @@ services:
       - "${PHOTOPRISM_CONF_DIR:-./storage}:/photoprism/storage"
 
   mariadb:
-    image: mariadb:10.11
+    image: mariadb:13.1
     container_name: mariadb
     restart: unless-stopped
     security_opt:
