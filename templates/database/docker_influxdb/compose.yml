@@ -6,7 +6,7 @@ volumes:
 
 services:
   influxdb:
-    image: influxdb:${INFLUXDB_IMG_TAG:-3}
+    image: influxdb:${INFLUXDB_IMG_TAG:-3-core}
     container_name: ${INFLUXDB_CONTAINER_NAME:-influxdb}
     restart: unless-stopped
     ports:
