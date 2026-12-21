@@ -9,4 +9,3 @@ grafana/*
 !**/*.example.*
 !**/.*.example
 !**/.*.example.*
-

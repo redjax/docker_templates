@@ -19,4 +19,3 @@ services:
       - ${GRAFANA_DATA_DIR:-./grafana/data}:/var/lib/grafana
       - ${GRAFANA_CONF_FILE:-./grafana/grafana.ini}:/etc/grafana/grafana.ini
       - ${GRAFANA_DATASOURCE_FILE:-./grafana/datasource.yml}:/etc/grafana/provisioning/datasources/datasource.yml
-
