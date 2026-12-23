@@ -5,6 +5,4 @@
 # volumes:
 #   volume_name: {}
 
-services:
-
-  ...
+services: {}
