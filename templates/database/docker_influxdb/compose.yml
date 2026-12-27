@@ -1,13 +1,12 @@
-networks:
-  influx-net:
-    external: true
+---
+name: influxdb
 
 volumes:
-  grafana_data:
+  grafana_data: {}
 
 services:
   influxdb:
-    image: influxdb:2
+    image: influxdb:${INFLUXDB_IMG_TAG:-3-core}
     container_name: ${INFLUXDB_CONTAINER_NAME:-influxdb}
     restart: unless-stopped
     ports:
@@ -21,24 +20,3 @@ services:
     volumes:
       - ${INFLUXDB_DATA_DIR:-./data}:/var/lib/influxdb2
       - ${INFLUXDB_CONFIG_DIR:-./config}:/etc/influxdb2
-    networks:
-      - influx-net
-
-  grafana:
-    image: grafana/grafana
-    container_name: ${GRAFANA_CONTAINER_NAME:-grafana}
-    restart: unless-stopped
-    environment:
-      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASS:-grafana}
-      - GF_USERS_ALLOW_SIGN_UP=${GRAFANA_ALLOW_USER_SIGNUP:-false}
-    ports:
-      - "${GRAFANA_HTTP_PORT:-3000}:3000"
-    depends_on:
-      - influxdb
-    volumes:
-      - ${GRAFANA_DATA_DIR:-./grafana/data}:/var/lib/grafana
-      - ${GRAFANA_CONF_FILE:-./grafana/grafana.ini}:/etc/grafana/grafana.ini
-      - ${GRAFANA_DATASOURCE_FILE:-./grafana/datasource.yml}:/etc/grafana/provisioning/datasources/datasource.yml
-    networks:
-      - influx-net

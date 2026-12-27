@@ -1,8 +1,11 @@
+config/*
+data/*
 grafana/*
 
+!config/
+!data/
+!**/*.gitkeep
 !**/*.example
 !**/*.example.*
 !**/.*.example
 !**/.*.example.*
-
-data/*
