@@ -1,48 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CONTAINER_NAME="openbao"
-
-function check_container() {
-  if ! grep -q "^${CONTAINER_NAME}$" < <(docker compose ps --services); then
-    echo "[ERROR] container '${CONTAINER_NAME}' is not running." >&2
-    exit 1
-  fi
-}
-
-function unseal_loop() {
-  local i=1
-
-  echo "OpenBao uses Shamir keys (e.g., 5 total, 3 required)."
-  echo "Paste one key per prompt."
-  echo ""
-
-  while ((i <= 3)); do
-    echo "Unsealing OpenBao with key #${i}"
-
-    if ! docker compose exec -it "$CONTAINER_NAME" bao unseal; then
-      echo "[ERROR] Unseal command failed." >&2
-      return 1
-    fi
-
-    i=$((i + 1))
-  done
-
-  echo ""
-  echo "Finished submitting three keys."
-}
-
-function login_root() {
-  echo "Logging in with root token"
-  docker compose exec -it "$CONTAINER_NAME" bao login
-}
+source "$(dirname "$0")/_lib.sh"
 
 check_container
 
-if ! login_root >&2; then
-  echo "[ERROR] Failed to login with root token"
+status_json() {
+  "${DX[@]}" "$CONTAINER_NAME" bao status -format=json 2>/dev/null || true
+}
+
+st="$(status_json)"
+
+[[ -n "$st" ]] || {
+  echo "[ERROR] could not read status" >&2
   exit 1
+}
+
+[[ "$(jq -r .initialized <<<"$st")" == "true" ]] || {
+  echo "[ERROR] not initialized; run scripts/init.sh" >&2
+  exit 1
+}
+
+if [[ "$(jq -r .sealed <<<"$st")" == "true" ]]; then
+  threshold="$(jq -r .t <<<"$st")"
+
+  echo "Sealed. Need $threshold key(s); paste one per prompt."
+
+  for ((i = 1; i <= threshold; i++)); do
+    echo "Unseal key #$i"
+    "${DX[@]}" "$CONTAINER_NAME" bao operator unseal >/dev/null
+  done
+else
+  echo "Already unsealed."
 fi
 
-echo ""
-echo "OpenBao is ready to use"
+if [[ "${1:-}" == "--login" ]]; then
+  "${DX[@]}" "$CONTAINER_NAME" bao login
+fi
+
+echo "OpenBao is ready."
