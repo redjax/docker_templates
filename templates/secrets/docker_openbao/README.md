@@ -13,6 +13,12 @@
   - [Rotate admin token](#rotate-admin-token)
   - [Rotate root token](#rotate-root-token)
   - [Rotation Checklist](#rotation-checklist)
+- [Upgrading and downgrading OpenBao](#upgrading-and-downgrading-openbao)
+  - [Upgrade](#upgrade)
+  - [Rollback or downgrade](#rollback-or-downgrade)
+    - [Option A: restore the data folder copy](#option-a-restore-the-data-folder-copy)
+    - [Option B: restore the snapshot into a fresh instance](#option-b-restore-the-snapshot-into-a-fresh-instance)
+  - [Before every change](#before-every-change)
 - [Notes](#notes)
 - [Links](#links)
 
@@ -278,6 +284,75 @@ docker compose exec -it openbao bao token revoke -self
   ```shell
   docker compose exec -it openbao bao token lookup <new-token>
   ```
+
+## Upgrading and downgrading OpenBao
+
+When running Openbao:
+
+- Pin the image tag in `.env` (`OPENBAO_IMAGE_TAG=2.6.6`).
+  - Never use `latest`.
+- Never point an older image at data that a newer image has opened.
+  - A newer version may rewrite storage on startup, and the older one can then fail to load it.
+  - A failed startup can still change data.
+- Read the release notes for every version between the current and target one before upgrading.
+- Upgrade one version at a time.
+  - Do not jump across several minor versions.
+- Treat a downgrade as a full re-initialize & data restore operation.
+
+### Upgrade
+
+- Check that the vault is healthy and unsealed:
+  - `docker compose exec -it openbao bao status`
+- Take a snapshot on the **current** version and keep the file:
+  - `export BAO_TOKEN=<admin token>; ./scripts/backup.sh`
+- Prove the snapshot restores:
+  - `./scripts/restore-test.sh`
+- Stop the container and copy the data folder (offline copy):
+  - `docker compose stop openbao && sudo cp -a data data.pre-<new-version>`
+- Set the new tag in `.env`: `OPENBAO_IMAGE_TAG=<new-version>`
+- Start and unseal:
+  - `docker compose up -d openbao`, then unseal with 3 keys in the web UI.
+- Verify:
+  - `bao status` shows `Sealed: false` and `HA Mode: active`.
+  - Read a known secret, for example `bao kv get secret/shared/test`, and run `./scripts/tokens.sh list`.
+- If any step fails, stop and follow the [rollback guide](#rollback-or-downgrade).
+- After a few days of normal use, delete `data.pre-<new-version>`, and take a fresh snapshot on the new version.
+
+### Rollback or downgrade
+
+Use the snapshot from step 2 or the data copy from step 4. Do not simply change the tag back.
+
+#### Option A: restore the data folder copy
+
+This is the fastest, no snapshot needed.
+
+- `docker compose stop openbao`
+- `sudo mv data data.failed && sudo mv data.pre-<new-version> data`
+- Set `OPENBAO_IMAGE_TAG` back to the old version in `.env`.
+- `docker compose up -d openbao` and unseal with your existing keys.
+
+#### Option B: restore the snapshot into a fresh instance
+
+- Stop the stack and backup the data directory:
+  - `docker compose stop openbao && sudo mv data data.failed && mkdir data`
+- Set `OPENBAO_IMAGE_TAG` to the version the snapshot came from.
+- Bring the stack back up with `docker compose up -d openbao`
+- Initialize it:
+  - `docker compose exec -it openbao bao operator init -key-shares=1 -key-threshold=1`.
+  - Unseal with the temporary key, and log in with the temporary root token.
+- Copy the snapshot in and restore it:
+  - `docker cp backups/snapshots/<file>.snap openbao:/tmp/restore.snap`
+  - `docker compose exec -it openbao bao operator raft snapshot restore -force /tmp/restore.snap`
+- After the restore, the vault uses the original unseal keys and root token from the snapshotted vault.
+  - Unseal again with the original keys.
+- Verify again by reading a secret.
+
+### Before every change
+
+- Unseal keys and root token are stored offline.
+- Latest snapshot is less than a day old and `restore-test.sh` passes.
+- `.env` pins the exact image tag.
+- Read the release notes for the target version.
 
 ## Notes
 
