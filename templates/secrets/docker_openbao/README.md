@@ -19,6 +19,7 @@
     - [Option A: restore the data folder copy](#option-a-restore-the-data-folder-copy)
     - [Option B: restore the snapshot into a fresh instance](#option-b-restore-the-snapshot-into-a-fresh-instance)
   - [Before every change](#before-every-change)
+- [Fix Data Directory Permission Error](#fix-data-directory-permission-error)
 - [Notes](#notes)
 - [Links](#links)
 
@@ -353,6 +354,26 @@ This is the fastest, no snapshot needed.
 - Latest snapshot is less than a day old and `restore-test.sh` passes.
 - `.env` pins the exact image tag.
 - Read the release notes for the target version.
+
+## Fix Data Directory Permission Error
+
+If you get an error like this when running Openbao with a host volume mount:
+
+```plaintext
+error initializing storage of type raft: failed to create fsm: failed to open bolt file: open /openbao/data/vault.db: permission denied
+```
+
+You can fix it by running the following commands:
+
+```shell
+docker compose stop openbao
+ids=$(docker compose run --rm --no-deps --entrypoint sh openbao -c 'echo $(id -u):$(id -g)')
+echo "$ids"
+sudo chown -R "$ids" data
+sudo chmod 700 data
+docker compose up -d openbao
+docker compose logs -f openbao
+```
 
 ## Notes
 
