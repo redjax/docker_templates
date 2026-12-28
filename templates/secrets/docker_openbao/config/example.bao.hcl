@@ -1,4 +1,5 @@
 ui = true
+disable_standby_reads = true
 
 storage "raft" {
   path    = "/openbao/data"
