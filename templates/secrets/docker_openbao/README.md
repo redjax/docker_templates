@@ -34,6 +34,11 @@
   ```
 
 - Run `docker compose up -d`
+
+> [!NOTE]
+> You can use the [`bootstrap.sh` script](./scripts/bootstrap.sh) to run through the steps on a new host instead of having to run each step by hand.
+> If you use the bootstrap script, you should not need to complete the steps below again.
+
 - Initialize OpenBao operator:
 
   ```shell
