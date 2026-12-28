@@ -5,14 +5,17 @@ set -euo pipefail
 # Backup Openbao                                                                             #
 #                                                                                            #
 # Nightly: raft snapshot -> age-encrypt -> copy to rclone remotes -> prune.                  #
+# The snapshot is streamed out of the container straight into age (no plaintext on host).    #
 #                                                                                            #
 # Cron: 15 3 * * *  cd /path/to/docker_openbao && ./scripts/backup.sh >>logs/backup.log 2>&1 #
 ##############################################################################################
 
-source "$(dirname "$0")/_lib.sh"
+cd "$(dirname "$0")/.."
+
+source ./scripts/_lib.sh
 check_container
 
-CRED_DIR="${BACKUP_CRED_DIR:-/etc/openbao-backup}"
+CRED_DIR="${BACKUP_CRED_DIR:-./.approle/snapshot-agent}"
 RECIPIENTS="${BACKUP_AGE_RECIPIENTS:-./backup-recipients.txt}"
 KEEP="${BACKUP_KEEP:-30}"
 BACKUP_DIR="${OPENBAO_BACKUP_DIR:-./backups}"
@@ -23,46 +26,67 @@ command -v age >/dev/null || {
 }
 
 [[ -f "$RECIPIENTS" ]] || {
-  echo "[ERROR] recipients file $RECIPIENTS missing" >&2
+  echo "[ERROR] recipients file $RECIPIENTS missing (run scripts/backup-init.sh)" >&2
   exit 1
 }
 
+[[ -f "$CRED_DIR/role_id" && -f "$CRED_DIR/secret_id" ]] || {
+  echo "[ERROR] AppRole credentials missing in $CRED_DIR" >&2
+  exit 1
+}
+
+umask 077
+mkdir -p "$BACKUP_DIR"
+
 ts="$(date -u +%Y%m%dT%H%M%SZ)"
 snap="openbao-$ts.snap"
+out="$BACKUP_DIR/$snap.age"
+tmp="$out.tmp"
+
 BAO_ROLE_ID="$(<"$CRED_DIR/role_id")"
 BAO_SECRET_ID="$(<"$CRED_DIR/secret_id")"
-
 export BAO_ROLE_ID BAO_SECRET_ID
 
-docker compose exec -T -e BAO_ROLE_ID -e BAO_SECRET_ID "$CONTAINER_NAME" sh -c '
+if ! docker compose exec -T -e BAO_ROLE_ID -e BAO_SECRET_ID "$CONTAINER_NAME" sh -c '
   set -e
+  f="/tmp/'"$snap"'"
+  trap "rm -f \"$f\"" EXIT
   tok="$(bao write -field=token auth/approle/login role_id="$BAO_ROLE_ID" secret_id="$BAO_SECRET_ID")"
-  BAO_TOKEN="$tok" bao operator raft snapshot save "/openbao/backups/'"$snap"'"
-'
+  BAO_TOKEN="$tok" bao operator raft snapshot save "$f" >&2
+  cat "$f"
+' | age -R "$RECIPIENTS" -o "$tmp"; then
+  rm -f "$tmp"
+  unset BAO_ROLE_ID BAO_SECRET_ID
+  echo "[ERROR] snapshot or encryption failed" >&2
+  exit 1
+fi
 
 unset BAO_ROLE_ID BAO_SECRET_ID
 
-umask 077
-
-age -R "$RECIPIENTS" -o "$BACKUP_DIR/$snap.age" "$BACKUP_DIR/$snap"
-
-rm -f "$BACKUP_DIR/$snap"
-
-[[ -s "$BACKUP_DIR/$snap.age" ]] || {
+[[ -s "$tmp" ]] || {
+  rm -f "$tmp"
   echo "[ERROR] encrypted snapshot empty" >&2
   exit 1
 }
 
-sha256sum "$BACKUP_DIR/$snap.age" >"$BACKUP_DIR/$snap.age.sha256"
+mv "$tmp" "$out"
+(cd "$BACKUP_DIR" && sha256sum "$snap.age" >"$snap.age.sha256")
 
-echo "[OK] $BACKUP_DIR/$snap.age"
+echo "[OK] $out"
 
 for remote in ${BACKUP_RCLONE_REMOTES:-}; do
-  rclone copy "$BACKUP_DIR/$snap.age" "$remote" && rclone copy "$BACKUP_DIR/$snap.age.sha256" "$remote" &&
-    echo "[OK] uploaded to $remote" || echo "[ERROR] upload to $remote FAILED" >&2
+  if rclone copy "$out" "$remote" && rclone copy "$out.sha256" "$remote"; then
+    echo "[OK] uploaded to $remote"
+  else
+    echo "[ERROR] upload to $remote FAILED" >&2
+  fi
 done
 
 ## Prune local copies (remotes: use bucket lifecycle rules)
-ls -1t "$BACKUP_DIR"/openbao-*.snap.age 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
-  rm -f "$old" "$old.sha256"
-done
+find "$BACKUP_DIR" -maxdepth 1 -type f -name 'openbao-*.snap.age' -printf '%T@ %p\0' |
+  sort -z -rn |
+  tail -z -n +$((KEEP + 1)) |
+  while IFS= read -r -d '' entry; do
+    old="${entry#* }"
+    rm -f -- "$old" "$old.sha256"
+  done
