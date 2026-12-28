@@ -14,6 +14,18 @@ POLICY_DIR="${POLICY_DIR:-./config/policies}"
 FORCE=0
 FILES=()
 
+usage() {
+  cat <<EOF
+Usage:
+  ${0##/*} -f [POLICY_FILE]
+
+Options:
+  -f, --force                             Install without prompting.
+  -p, --policy [path/to/policy-file.hcl]  Create policy from file.
+  -h, --help                              Print this help menu.
+EOF
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
   -f | --force)
@@ -23,13 +35,22 @@ while [[ $# -gt 0 ]]; do
   -p | --policy)
     [[ -n "${2:-}" ]] || {
       echo "[ERROR] --policy needs a path" >&2
+
+      usage
       exit 1
     }
+
     FILES+=("$2")
     shift 2
     ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
   *)
     echo "[ERROR] Unknown argument: $1" >&2
+
+    usage
     exit 1
     ;;
   esac
