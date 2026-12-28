@@ -65,7 +65,7 @@ for f in "${FILES[@]}"; do
   fi
 
   ## Pipe via stdin so nested dirs (apps/) work without path mapping
-  if "${DX[@]}" -e BAO_TOKEN "$CONTAINER_NAME" bao policy write "$name" - <"$f"; then
+  if docker compose exec -T -e BAO_TOKEN "$CONTAINER_NAME" bao policy write "$name" - <"$f"; then
     echo "Installed: $name"
   else
     echo "[WARN] Failed: $name" >&2

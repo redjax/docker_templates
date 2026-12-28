@@ -17,7 +17,7 @@ app="${1:?app name required}"
 policy="${2:-$app}"
 
 bx() {
-  "${DX[@]}" -e BAO_TOKEN "$CONTAINER_NAME" bao "$@"
+  docker compose exec -T -e BAO_TOKEN "$CONTAINER_NAME" bao "$@"
 }
 
 bx auth list -format=json | jq -e '."approle/"' >/dev/null || bx auth enable approle

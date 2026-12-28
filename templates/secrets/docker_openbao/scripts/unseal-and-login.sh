@@ -5,8 +5,9 @@ source "$(dirname "$0")/_lib.sh"
 
 check_container
 
+## Status never needs a TTY; always use -T so output stays clean for jq
 status_json() {
-  "${DX[@]}" "$CONTAINER_NAME" bao status -format=json 2>/dev/null || true
+  docker compose exec -T "$CONTAINER_NAME" bao status -format=json 2>/dev/null || true
 }
 
 st="$(status_json)"
@@ -28,14 +29,16 @@ if [[ "$(jq -r .sealed <<<"$st")" == "true" ]]; then
 
   for ((i = 1; i <= threshold; i++)); do
     echo "Unseal key #$i"
-    "${DX[@]}" "$CONTAINER_NAME" bao operator unseal >/dev/null
+
+    ## Interactive TTY required for the hidden prompt: no output redirection here
+    docker compose exec "$CONTAINER_NAME" bao operator unseal
   done
 else
   echo "Already unsealed."
 fi
 
 if [[ "${1:-}" == "--login" ]]; then
-  "${DX[@]}" "$CONTAINER_NAME" bao login
+  docker compose exec "$CONTAINER_NAME" bao login
 fi
 
 echo "OpenBao is ready."
