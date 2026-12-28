@@ -7,6 +7,15 @@
 - [Setup Steps](#setup-steps)
   - [Create non-root admin user](#create-non-root-admin-user)
   - [Machine access (AppRole)](#machine-access-approle)
+- [Configure Auto-Unseal](#configure-auto-unseal)
+  - [Before You Start](#before-you-start)
+  - [Create the Key](#create-the-key)
+  - [Create Backup of Key](#create-backup-of-key)
+  - [Give the Container Access to the Key](#give-the-container-access-to-the-key)
+  - [Enable Secrets Directory Mount \& Edit bao.hcl](#enable-secrets-directory-mount--edit-baohcl)
+  - [Restart and Migrate](#restart-and-migrate)
+  - [Verify](#verify)
+  - [Auto-Unseal Notes](#auto-unseal-notes)
 - [Backups](#backups)
 - [Key/Token Rotation](#keytoken-rotation)
   - [Rotate unseal keys](#rotate-unseal-keys)
@@ -146,6 +155,96 @@ export BAO_TOKEN=<YOUR TOKEN>
 ./scripts/approle-create.sh app1
 ./scripts/bao-run.sh -d .approle/app1 app1/prod -- ./myscript.sh
 ```
+
+## Configure Auto-Unseal
+
+> [!WARNING]
+> This step is optional, and not generally recommended in a production environment. Anyone who has access to both the data volume and the key file can unseal the vault.
+
+By default OpenBao starts sealed and needs three of your five unseal keys after every restart. Static auto-unseal lets it unseal itself from a key file on the host. It is optional and off by default.
+
+### Before You Start
+
+- Ensure the vault is initialized and unsealed, and you have your unseal keys (3 of 5 needed).
+- Take a backup first:
+  - `BAO_TOKEN=<token> ./scripts/backup.sh`
+
+### Create the Key
+
+```shell
+./scripts/unseal-key-create.sh
+```
+
+This writes a 32-byte key to `./secrets/unseal-<id>.key`, adds `secrets/` to `.gitignore`, and prints the key as text plus the config block to use.
+
+### Create Backup of Key
+
+Store the printed base64 text in your password manager or on an offline drive. Keep it separate from the encrypted backups. If this key is lost, the vault
+cannot be opened; Recovery keys do not replace it.
+
+### Give the Container Access to the Key
+
+The container runs as an unprivileged user and cannot read a key owned by you.
+
+```shell
+docker compose run --rm --no-deps --entrypoint id openbao   # note the uid and gid
+sudo chown -R <uid>:<gid> secrets
+```
+
+Leave the modes alone (directory `700`, key `600`). After this, reading the key on the host needs `sudo`.
+
+### Enable Secrets Directory Mount & Edit bao.hcl
+
+In `.env`:
+
+```env
+OPENBAO_SECRETS_DIR=./secrets
+```
+
+Add the block printed by the script to the config file in use (whichever `OPENBAO_CONFIG_FILE` selects):
+
+```hcl
+seal "static" {
+  current_key_id = "<id>"
+  current_key    = "file:///openbao/secrets/unseal-<id>.key"
+}
+```
+
+To keep auto-unseal switchable, put this block in a separate file such as `config/bao-autounseal.hcl` and choose it with `OPENBAO_CONFIG_FILE`.
+
+### Restart and Migrate
+
+```shell
+docker compose up -d --force-recreate
+## Run this 3 times, use a separate unseal key each time
+docker compose exec -it openbao bao operator unseal -migrate
+```
+
+The logs will say it is entering seal migration mode. Run the unseal command three times with three different unseal keys until `bao status` shows
+`Sealed false` and `Seal Type static`.
+
+Your old unseal keys are now "recovery keys". Keep them, but they no longer unseal the vault; some privileged operations still need them.
+
+### Verify
+
+```shell
+docker compose restart openbao
+sleep 10
+docker compose exec -T openbao bao status    # expect Sealed false
+```
+
+Then run `./scripts/backup.sh` for a fresh post-migration snapshot.
+
+### Auto-Unseal Notes
+
+- Keep the `seal "static"` block (and its key ID) for as long as you use that key.
+  - Add the block to any other config files you use, such as `dev.bao.hcl`.
+- To turn auto-unseal off, a seal migration back to Shamir is required.
+  - OpenBao marks the old seal with `disabled = "true"` for this.
+  - Take a backup before attempting to migrate back.
+- If startup fails with `permission denied` on the key, repeat [step 3](#create-backup-of-key).
+- A snapshot taken before the migration may not restore onto a vault using the new seal.
+  - Take a new backup after migrating and test a restore.
 
 ## Backups
 
