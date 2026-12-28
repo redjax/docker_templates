@@ -31,3 +31,16 @@ audit "file" "to-stdout" {
     file_path = "stdout"
   }
 }
+
+## Auto-unseal: OpenBao opens itself on startup using a key file,
+#  so you no longer type unseal keys after every restart.
+#
+# This is generally not recommended in a production environment.
+# seal "static" {
+#   ## A label for this key. Use any string. Must never change for this key.
+#   current_key_id = "20261228-1"
+
+#   ## Where the key file is inside the container.
+#   #  The file must be exactly 32 random bytes.
+#   current_key    = "file:///openbao/secrets/unseal-20261228-1.key"
+# }
