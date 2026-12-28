@@ -16,3 +16,18 @@ listener "tcp" {
 ## Must be the URL clients actually use (your proxy URL when you have one)
 api_addr     = "http://127.0.0.1:8200"
 cluster_addr = "http://127.0.0.1:8201"
+
+## Enable audit logging
+audit "file" "to-file" {
+  description = "Audit log on the logs volume"
+  options {
+    file_path = "/openbao/logs/audit.log"
+  }
+}
+
+audit "file" "to-stdout" {
+  description = "Audit log to container stdout"
+  options {
+    file_path = "stdout"
+  }
+}
