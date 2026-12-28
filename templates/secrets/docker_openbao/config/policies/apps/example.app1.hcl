@@ -1,9 +1,10 @@
-## App1 can only access its own secrets
-path "secret/app1/*" {
-  capabilities = ["create", "read", "update", "delete", "list"]
+## app1: read/write its own secrets, read shared (KV v2 paths)
+path "secret/data/app1/*" {
+  capabilities = ["create", "read", "update"]
 }
-
-## Allow access to the /secret/shared/ path
-path "secret/shared/*" {
+path "secret/metadata/app1/*" {
+  capabilities = ["read", "list"]
+}
+path "secret/data/shared/*" {
   capabilities = ["read"]
 }
