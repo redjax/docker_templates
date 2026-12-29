@@ -17,6 +17,11 @@
   - [Verify](#verify)
   - [Auto-Unseal Notes](#auto-unseal-notes)
 - [Backups](#backups)
+- [Offen Backups](#offen-backups)
+  - [Overview](#overview)
+  - [Configure](#configure)
+  - [Run a Backup](#run-a-backup)
+  - [Restore from an Offsite Archive](#restore-from-an-offsite-archive)
 - [Key/Token Rotation](#keytoken-rotation)
   - [Rotate unseal keys](#rotate-unseal-keys)
   - [Rotate admin token](#rotate-admin-token)
@@ -278,6 +283,105 @@ Run a restore drill after setup and about once a quarter:
 ```
 
 The drill asks for your original unseal keys. A `PASS` means the snapshot and the keys both work.
+
+## Offen Backups
+
+[Offen docker-volume-backup](https://github.com/offen/docker-volume-backup/) is an optional add-on that copies your backups offsite. It is disabled by default and enabled through compose [overlays](./overlays/), so you only run the destinations you configure.
+
+### Overview
+
+[`./scripts/backup.sh`](./scripts/backup.sh) creates the age-encrypted vault snapshots in `backups/`. Offen then packs the following into one archive, encrypts it with [age](https://github.com/FiloSottile/age), and uploads it:
+
+- The snapshots in `./backups/` (or whatever path you set in `OPENBAO_BACKUP_DIR`)
+- `config/` (policies and `bao.hcl`)
+- Openbao logs
+
+It does not back up `secrets/`, `.approle/`, or the raw `data/` directory. Snapshots already cover the data, and the unseal key must never be stored next to it.
+
+> [!WARNING]
+> Keep the unseal key (`secrets/unseal-*.key`) and the age private key (`.backup/age.key`) out of every offsite location. Store them in a password manager or offline. Anyone holding the archive and the keys can open the vault.
+
+Each destination is its own overlay in `overlays/`:
+
+| Overlay                   | Destination                             |
+| ------------------------- | --------------------------------------- |
+| `offen-backup-wasabi.yml` | [Wasabi](wasabisys.com) (S3-compatible) |
+| `offen-backup-s3.yml`     | AWS S3/Other S3-compatible storage      |
+| `offen-backup-dav.yml`    | WebDAV                                  |
+
+### Configure
+
+- Get your age public key(s) from the recipients file. If you ran [`./scripts/init-backup.sh`](./scripts/init-backup.sh), you should have a `backup-recipients.txt` with the public key. For several keys, join them with commas:
+
+  ```shell
+  grep -v '^#' backup-recipients.txt | paste -sd, -
+  ```
+
+```env
+## Example with 2 keys joined by a comma
+OFFEN_AGE_PUBLIC_KEYS=age123...,age456...
+
+- Add the settings for each destination you want to [`.env`](./.env.example):
+
+  ```env
+  ## Shared
+  OFFEN_AGE_PUBLIC_KEYS=age1...
+  OFFEN_CRON=30 3 * * *
+  OFFEN_RETENTION_DAYS=30
+  OFFEN_ARCHIVE_DIR=./offsite
+
+  ## WebDAV: the server address and the folder are separate values
+  OFFEN_WEBDAV_URL=https://dav.example.com
+  OFFEN_WEBDAV_PATH=/dav/home/<user>/appdata/openbao
+  OFFEN_WEBDAV_USERNAME=<user>
+  OFFEN_WEBDAV_PASSWORD=<dav user password>
+
+  ## Wasabi / S3 (use the variable names from your overlay files)
+  WASABI_BUCKET=some-offen-bucket-name
+  WASABI_PATH=path/in/bucket/to/openbao
+  WASABI_ENDPOINT=s3.wasabisys.com
+  WASABI_ACCESS_KEY_ID=<your wasabi key id>
+  WASABI_SECRET_ACCESS_KEY=<your wasabi secret access key>
+  ```
+
+- Start the destinations you want, passing only their overlays:
+
+  ```shell
+  docker compose -f compose.yml -f overlays/offen-backup-dav.yml [-f overlays/offen-backup-wasabi/s3/etc.yml] up -d
+  ```
+
+> [!NOTE]
+> Compose reads every file you pass with `-f`, and each overlay requires its own variables. An overlay with a missing variable stops the whole command, so only include overlays you have configured.
+
+### Run a Backup
+
+Offen runs on its cron schedule. To run one immediately, use the [`./scripts/trigger-offen-backup.sh` wrapper script](./scripts/trigger-offen-backup.sh). It loads only the overlays you name and runs the backup in the services each defines:
+
+```shell
+./scripts/trigger-offen-backup.sh --help
+./scripts/trigger-offen-backup.sh dav            ## one destination
+./scripts/trigger-offen-backup.sh wasabi dav     ## several
+./scripts/trigger-offen-backup.sh -a             ## every overlay found
+./scripts/trigger-offen-backup.sh -n dav         ## dry run: print the commands only
+```
+
+The containers must already be running.
+
+### Restore from an Offsite Archive
+
+Download the `.tar.gz.age` file from your destination (or take it from `OFFEN_ARCHIVE_DIR`), then decrypt and extract it with your age private key:
+
+```shell
+age -d -i .backup/age.key backup-<timestamp>.tar.gz.age | tar xz
+```
+
+This produces `openbao-snapshots/`, `config/`, and `logs/`. The files in `openbao-snapshots/` are still age-encrypted. Decrypt one, then follow [Option B](#option-b-restore-the-snapshot-into-a-fresh-instance) to restore it:
+
+```shell
+age -d -i .backup/age.key openbao-snapshots/openbao-<timestamp>.snap.age > restore.snap
+```
+
+Test this decrypt-and-extract step after you first set it up, and again with each restore drill.
 
 ## Key/Token Rotation
 
